@@ -138,8 +138,10 @@ function check3dAssetsAndSeed() {
   const s991 = listGarageXrayLayers("991.1-carrera-s");
   assert.equal(s991.bodyShell?.present, true);
   assert.equal(s991.bodyShell?.rel, "flat-six/carrera-s-991-1.glb");
-  assert.equal(seed.assemblies.length, 11, "expected all 11 991.1 X-Ray assemblies (BIW + 10 chassis)");
-  assert.equal(s991.layers.length, 11, "expected all 11 991.1 X-Ray layers present");
+  assert.equal(seed.assemblies.length, 23, "expected 23 991.1 assemblies (12 X-Ray + 11 interior)");
+  assert.equal(s991.layers.length, 23, "expected all 23 991.1 layers present");
+  assert.equal(s991.layers.filter((l) => !l.interiorZone).length, 12, "expected 12 X-Ray layers");
+  assert.equal(s991.layers.filter((l) => Boolean(l.interiorZone)).length, 11, "expected 11 interior layers");
   assert.equal(s991.flows.length, 0);
   if (transforms.layers?.body && !transforms.layers["body-991"]) {
     assert.equal(s991.bodyShell.transform, null, "981 body transform must not leak to 991.1");
@@ -150,10 +152,22 @@ function check3dAssetsAndSeed() {
     "pm991-brakes",
     "pm991-cooling",
     "pm991-driveline",
+    "pm991-electrical",
     "pm991-engine",
     "pm991-evap",
     "pm991-exhaust",
     "pm991-fuel",
+    "pm991-int-burmester-doors",
+    "pm991-int-cabin-liner",
+    "pm991-int-console",
+    "pm991-int-dash-upper",
+    "pm991-int-doors",
+    "pm991-int-frunk",
+    "pm991-int-rear-cabin",
+    "pm991-int-seats",
+    "pm991-int-steering",
+    "pm991-int-steering-column",
+    "pm991-int-sunroof",
     "pm991-intake",
     "pm991-oil-cooling",
     "pm991-suspension",

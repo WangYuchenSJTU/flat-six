@@ -47,17 +47,20 @@ export const PAINT_OPTIONS = [
   { code: "M7Z", en: "GT Silver Metallic", zh: "GT银", hex: "#A8ACB0", oem: "LM7Z", group: "special" },
 ] as const satisfies readonly SpecColor[];
 
-/** 2013 991.1 Carrera / Carrera S additional factory brochure paints. */
+/** 2012–2016 991.1 Carrera / Carrera S additional factory brochure paints. */
 export const EXTRA_PAINT_OPTIONS_991_1 = [
   // Metallic
   { code: "C9Z", en: "Basalt Black Metallic", zh: "玄武岩黑", hex: "#121316", oem: "LC9Z", group: "metallic" },
   { code: "M7T", en: "Platinum Silver Metallic", zh: "铂银金属漆", hex: "#B5B9BE", oem: "LM7T", order: "1H", group: "metallic" },
   { code: "M5R", en: "Aqua Blue Metallic", zh: "水蓝", hex: "#1E5C8A", oem: "LM5R", group: "metallic" },
+  { code: "M5F", en: "Night Blue Metallic", zh: "夜蓝", hex: "#16233A", oem: "LM5F", group: "metallic" },
   { code: "M7W", en: "Meteor Grey Metallic", zh: "陨石灰", hex: "#4E5258", oem: "LM7W", group: "metallic" },
   { code: "M6W", en: "Racing Green Metallic", zh: "赛车绿", hex: "#163828", oem: "LM6W", group: "metallic" },
   // Special
   { code: "M8Z", en: "Cognac Metallic", zh: "干邑棕", hex: "#7A4A2E", oem: "LM8Z", group: "special" },
   { code: "M3W", en: "Amaranth Red", zh: "苋菜红", hex: "#7E1622", oem: "LM3W", group: "special" },
+  { code: "M3Z", en: "Lava Orange", zh: "熔岩橙", hex: "#D64218", oem: "LM3Z", group: "special" },
+  { code: "M5C", en: "Miami Blue", zh: "迈阿密蓝", hex: "#0093B2", oem: "LM5C", group: "special" },
 ] as const satisfies readonly SpecColor[];
 
 export const PAINT_OPTIONS_991_1: readonly SpecColor[] = [
@@ -172,6 +175,27 @@ export const EXTRA_INTERIOR_OPTIONS_991_1 = [
     order: "970",
     group: "leather_two_tone",
   },
+  {
+    code: "BM",
+    en: "Black/Carrera Red",
+    zh: "黑色/Carrera红",
+    hex: "#1A1A1C",
+    group: "leather_two_tone",
+  },
+  {
+    code: "BG",
+    en: "Black/Garnet Red",
+    zh: "黑色/石榴红",
+    hex: "#1A1A1C",
+    group: "leather_two_tone",
+  },
+  {
+    code: "FZ",
+    en: "Espresso/Cognac",
+    zh: "深咖啡色/干邑棕",
+    hex: "#3A2820",
+    group: "leather_two_tone",
+  },
 ] as const satisfies readonly SpecColor[];
 
 export const INTERIOR_OPTIONS_991_1: readonly SpecColor[] = [
@@ -221,6 +245,12 @@ const PAINT_ALIASES: Record<string, string> = {
   "0Q": "White",
   Z4: "Basalt Black Metallic",
   "1H": "Platinum Silver Metallic",
+  A1: "Black",
+  G1: "Guards Red",
+  P3: "Racing Yellow",
+  N4: "Dark Blue Metallic",
+  N1: "Sapphire Blue Metallic",
+  S2: "Rhodium Silver Metallic",
 };
 
 /** Prior brochure / invented codes → current PET trim codes. */
@@ -356,9 +386,19 @@ export function resolveInteriorAppearance(interior: string | null | undefined): 
   const secondary: Partial<Record<InteriorOption, string>> = {
     GMJ: "#B7B2AA", GMG: "#B7B2AA",
     GNJ: "#B8793B", GNG: "#B8793B",
-    GPJ: "#B7B578", GPG: "#B7B578", DTO: "#C8B8A0", BR: "#8A8E94",
+    GPJ: "#B7B578", GPG: "#B7B578",
+    DTO: "#C8B8A0", BR: "#8A8E94",
+    BM: "#8A1820", BG: "#6E1824", FZ: "#9E633A",
   };
-  const primaryHex = gts ? "#141416" : twoTone ? (code === "DTO" || code === "BR" ? "#1A1A1C" : "#5A5E64") : entry.hex;
+  const primaryHex = gts
+    ? "#141416"
+    : twoTone
+      ? (code === "DTO" || code === "BR" || code === "BM" || code === "BG"
+          ? "#1A1A1C"
+          : code === "FZ"
+            ? "#3A2820"
+            : "#5A5E64")
+      : entry.hex;
   return {
     code, layout: gts ? "gts" : packageOnly ? "package" : twoTone ? "two-tone" : "solid",
     upholstery: gts ? "alcantara" : entry.group === "leatherette" || packageOnly ? "leatherette" : "leather",

@@ -881,6 +881,25 @@ button.chip:disabled {
   border-radius: 4px;
 }
 
+.parts-browser-modes {
+  align-items: center;
+}
+
+.parts-browser-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.parts-browser-presets-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
 .parts-browser-xray-structure {
   margin-top: 0;
 }

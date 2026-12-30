@@ -169,6 +169,8 @@ export type XrayAssembly = XrayAsset & {
   garageStructure?: string | null;
   /** 顶栏内饰子类（仅 garage-assemblies + 807 等 PETKA 内饰件） */
   interiorZone?: string | null;
+  /** 顶栏外观分栏（如 991.1 P0 专属外观总成：front-bumper / roof / rear-bumper） */
+  exteriorZone?: string | null;
   loadLayer: boolean;
 };
 

@@ -10,6 +10,7 @@ import {
   getVehicleProfile,
   interiorOptionsForProfile,
   paintOptionsForProfile,
+  resolveInteriorAppearance,
   resolveInteriorCode,
   resolvePaintOemCode,
   resolveRoofCode,
@@ -111,12 +112,28 @@ export function VehicleSettingsPage() {
   }
 
   function choices<T extends SpecColor>(
-    options: readonly T[], value: string, select: (option: T) => void, byName = false,
+    options: readonly T[],
+    value: string,
+    select: (option: T) => void,
+    byName = false,
+    kind: "paint" | "interior" | "roof" = "roof",
   ) {
     return (
       <div className="chip-row">
         {options.map(opt => {
           const label = formatSpecLabel(opt);
+          let swatchBg: string | null = null;
+          if (kind === "paint") {
+            swatchBg = opt.hex;
+          } else if (kind === "interior") {
+            const app = resolveInteriorAppearance(opt.code);
+            swatchBg =
+              app.secondaryHex !== app.primaryHex
+                ? `linear-gradient(135deg, ${app.primaryHex} 0% 50%, ${app.secondaryHex} 50% 100%)`
+                : app.stitchHex !== app.primaryHex
+                  ? `linear-gradient(135deg, ${app.primaryHex} 0% 72%, ${app.stitchHex} 72% 100%)`
+                  : app.primaryHex;
+          }
           return (
             <button
               key={opt.code}
@@ -125,7 +142,22 @@ export function VehicleSettingsPage() {
               title={byName ? label : undefined}
               onClick={() => select(opt)}
               disabled={loading}
+              style={swatchBg ? { display: "inline-flex", alignItems: "center", gap: 6 } : undefined}
             >
+              {swatchBg ? (
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: 11,
+                    height: 11,
+                    borderRadius: "50%",
+                    background: swatchBg,
+                    border: "1px solid rgba(255,255,255,0.35)",
+                    boxShadow: "inset 0 0 0 1px rgba(0,0,0,0.25)",
+                    flexShrink: 0,
+                  }}
+                />
+              ) : null}
               {label}
             </button>
           );
@@ -203,7 +235,7 @@ export function VehicleSettingsPage() {
             {choices(options, paint, p => {
               setPaint(p.en);
               setPaintCode(resolvePaintOemCode(p.en) ?? p.code);
-            }, true)}
+            }, true, "paint")}
           </Fragment>
         ))}
       </section>
@@ -213,7 +245,7 @@ export function VehicleSettingsPage() {
         {interiors.map(({ name, options }) => (
           <Fragment key={name}>
             <p className="muted">{name}</p>
-            {choices(options, interior, p => setInterior(resolveInteriorCode(p.code)))}
+            {choices(options, interior, p => setInterior(resolveInteriorCode(p.code)), false, "interior")}
           </Fragment>
         ))}
       </section>

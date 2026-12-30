@@ -68,13 +68,50 @@ try {
   const scene991 = await page.evaluate(() => window.porsche981.xrayGarageLayers("991.1-carrera-s"));
   assert.equal(scene991.bodyShell?.rel, "flat-six/carrera-s-991-1.glb");
   assert.equal(scene991.bodyShell?.present, true);
-  assert.equal(scene991.layers?.length, 11, `expected 11 991.1 X-Ray layers, got ${scene991.layers?.length}`);
+  assert.equal(scene991.layers?.length, 23, `expected 23 991.1 layers (12 X-Ray + 11 interior), got ${scene991.layers?.length}`);
 
   await page.getByText("车身外观车漆（991.1 Coupe）").first().waitFor();
   await page.getByText("制动卡钳（铸铁前6/后4红卡钳）").first().waitFor();
+  await page.getByRole("button", { name: /前翼子板侧面转向灯（981↔991\.1 通用件）/ }).first().click();
+  await page.getByText(/991\.631\.155\.02/).first().waitFor();
   await page.getByRole("button", { name: /20英寸 Carrera S 轮毂/ }).first().click();
   await page.getByText(/991\.362\.161\.04/).first().waitFor();
   await page.getByText(/991\.362\.166\.04/).first().waitFor();
+
+  await page.locator(".parts-browser-modes").getByRole("button", { name: "内饰", exact: true }).click();
+  const intCoverage = await page.getByTestId("interior-991-coverage").textContent();
+  assert.ok(intCoverage?.includes("已加载 10/10 内饰总成（68 分件"), `unexpected interior coverage: ${intCoverage}`);
+  const intToolbar = page.getByRole("group", { name: "内饰分栏" });
+  for (const label of ["全部", "车门", "中控台", "座椅", "内衬"]) {
+    await intToolbar.getByRole("button", { name: label, exact: true }).waitFor();
+  }
+  await intToolbar.getByRole("button", { name: "中控台", exact: true }).click();
+  await page.getByRole("button", { name: /五圆仪表、仪表台上板与 Sport Chrono/ }).first().click();
+  await page.getByRole("button", { name: /五圆组合仪表/ }).first().click();
+  await page.getByText(/991\.641\.154\.08A05/).first().waitFor();
+  await page.getByRole("button", { name: /副驾手套箱上方弹出式双杯架总成/ }).first().click();
+  await page.getByText(/991\.552\.194\.01V08/).first().waitFor();
+  await page.getByRole("button", { name: /PR 682 柏林之声仪表台中央全频喇叭罩/ }).first().click();
+  await page.getByText(/991\.552\.151\.015Q0/).first().waitFor();
+  await page.getByRole("button", { name: /PR 840 三辐 SportDesign 拨片运动方向盘与圆形安全气囊/ }).first().click();
+  await page.getByRole("button", { name: /圆形真皮驾驶员安全气囊与彩色保时捷盾徽/ }).first().click();
+  await page.getByText(/991\.803\.089\.03A34/).first().waitFor();
+  await page.getByRole("button", { name: /中控台与仪表下部共用总成（981↔991\.1）/ }).first().click();
+  await page.getByRole("button", { name: /吸烟者套装烟灰缸与点烟器总成/ }).first().click();
+  await page.getByText(/991\.553\.141\.02DML/).first().waitFor();
+  await intToolbar.getByRole("button", { name: "车门", exact: true }).click();
+  await page.getByRole("button", { name: /PR 682 柏林之声前车门独立喇叭罩总成/ }).first().click();
+  await page.getByRole("button", { name: /PR 682 柏林之声左前车门下部 200mm 低音喇叭罩/ }).first().click();
+  await page.getByText(/991\.555\.581\.00V08/).first().waitFor();
+  await page.getByRole("button", { name: /左右车门内饰与门控硬件/ }).first().click();
+  await page.getByRole("button", { name: /左侧真皮车门饰板/ }).first().click();
+  await page.getByText(/991\.555\.581\.00/).first().waitFor();
+  await intToolbar.getByRole("button", { name: "内衬", exact: true }).click();
+  await page.getByRole("button", { name: /PR 651 电动滑动\/上掀天窗与驱动电机总成/ }).first().click();
+  await page.getByRole("button", { name: /天窗驱动电机与集成霍尔防夹控制单元/ }).first().click();
+  await page.getByText(/991\.624\.909\.00/).first().waitFor();
+  await page.getByRole("button", { name: /顶棚天窗电动控制开关总成/ }).first().click();
+  await page.getByText(/991\.613\.124\.011E0/).first().waitFor();
 
   await page.locator(".parts-browser-modes").getByRole("button", { name: "透视", exact: true }).click();
   assert.equal(
@@ -131,15 +168,28 @@ try {
   await page.getByText(/991\.111\.431\.04/).first().waitFor();
   await page.getByText(/PET 202-000/).first().waitFor();
 
+  // Verify upgraded 10-subpart Fuel + DFI & 6-subpart EVAP OEM bindings
+  await page.getByRole("button", { name: /前置燃油箱与供给系统/ }).first().click();
+  await page.getByRole("button", { name: /MA1\.03 高压燃油泵（HPFP）/ }).first().click();
+  await page.getByText(/9A1\.110\.315\.08/).first().waitFor();
+  await page.getByRole("button", { name: /6 缸缸内直喷（DFI）高压喷油嘴/ }).first().click();
+  await page.getByText(/9A1\.110\.128\.06/).first().waitFor();
+  await page.getByRole("button", { name: /活性碳罐与油气回收（EVAP）/ }).first().click();
+  await page.getByRole("button", { name: /后机舱碳罐电磁净化阀与支管总成/ }).first().click();
+  await page.getByText(/991\.201\.355\.03/).first().waitFor();
+
   await xrayToolbar.getByRole("button", { name: "管路与散热", exact: true }).click();
   for (const label of [
     "前置水冷散热系统",
-    "制动助力与液压管路",
+    "制动助力、PSM/ABS 与液压管路",
     "机油冷却与热交换管路",
   ]) {
     const txt = await page.getByRole("button", { name: new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) }).first().textContent();
     assert.ok(!txt?.includes("模型缺失"), `expected loaded model for ${label}, got ${txt}`);
   }
+  await page.getByRole("button", { name: /制动助力、PSM\/ABS 与液压管路/ }).first().click();
+  await page.getByRole("button", { name: /博世 PSM\/ABS 液压控制单元与回油泵总成/ }).first().click();
+  await page.getByText(/991\.355\.955\.01/).first().waitFor();
   await page.getByRole("button", { name: /前置水冷散热系统/ }).first().click();
   await page.getByRole("button", { name: /左侧前置主水箱/ }).first().click();
   await page.getByText(/991\.106\.131\.03/).first().waitFor();

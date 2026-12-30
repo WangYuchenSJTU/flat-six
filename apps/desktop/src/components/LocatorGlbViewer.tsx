@@ -28,7 +28,14 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { CARRERA_991_BODY_REL, prepareCarrera991 } from "./garage-991";
 import {
+  apply991CustomInteriorColors,
+  buildSharedInterior991Rig,
+  isShared991InteriorLayer,
+  type SharedInterior991Rig,
+} from "./shared-interior-991";
+import {
   applyVehicleSurfaceMaterial,
+  calibrateBodyPaintFor3d,
   disposeVehicleSurfaceMaps,
   SOFT_TOP_PBR,
 } from "./vehicle-surface-materials";
@@ -99,6 +106,30 @@ export type GarageStructureId =
 /** X-ray 微调：视口三轴 Gizmo 模式（对齐常见 DCC / Tripo 快捷）。 */
 export type GizmoMode = "translate" | "rotate" | "scale";
 
+/** 车库 3D 常用预设视角（车坐标：+X 左，+Y 上，+Z 车头）。 */
+export type GarageCameraPresetId =
+  | "ext-rear-left-45"
+  | "int-driver"
+  | "int-passenger"
+  | "int-rear-center"
+  | "xray-full-iso"
+  | "xray-underbody-rear"
+  | "xray-front-bay";
+
+export const GARAGE_CAMERA_PRESETS: ReadonlyArray<{
+  id: GarageCameraPresetId;
+  labelZh: string;
+  suggestedMode: "exterior" | "interior" | "xray";
+}> = [
+  { id: "ext-rear-left-45", labelZh: "车外左后45°", suggestedMode: "exterior" },
+  { id: "int-driver", labelZh: "车内主驾角", suggestedMode: "interior" },
+  { id: "int-passenger", labelZh: "副驾视角", suggestedMode: "interior" },
+  { id: "int-rear-center", labelZh: "后排正中间视角", suggestedMode: "interior" },
+  { id: "xray-full-iso", labelZh: "底盘透视俯瞰", suggestedMode: "xray" },
+  { id: "xray-underbody-rear", labelZh: "动力底盘仰视", suggestedMode: "xray" },
+  { id: "xray-front-bay", labelZh: "前桥与油箱", suggestedMode: "xray" },
+];
+
 /** 车坐标视角预设：+Z 车头，+Y 上。 */
 export type ViewPresetId =
   | "front"
@@ -107,7 +138,8 @@ export type ViewPresetId =
   | "right"
   | "top"
   | "bottom"
-  | "iso";
+  | "iso"
+  | GarageCameraPresetId;
 
 export const VIEW_PRESETS: ReadonlyArray<{
   id: ViewPresetId;
@@ -823,8 +855,13 @@ function applyGhostVehiclePaint(
       return;
     }
     if (bodyPaintHex && bodyPaintColour) {
-      applyVehicleSurfaceMaterial(mesh, "paint", bases, bodyPaintPbr ?? { metalness: 0, roughness: 0.3 });
-      tintGhostMesh(mesh, bodyPaintHex, bases, bodyPaintPbr);
+      const pbr = bodyPaintPbr ?? { metalness: 0, roughness: 0.3 };
+      const cal = calibrateBodyPaintFor3d(bodyPaintHex, pbr);
+      applyVehicleSurfaceMaterial(mesh, "paint", bases, pbr, bodyPaintHex);
+      tintGhostMesh(mesh, cal.colorHex, bases, {
+        metalness: cal.metalness,
+        roughness: cal.roughness,
+      });
     }
   });
 }
@@ -909,6 +946,8 @@ type ShadeBase = {
   preserve?: boolean;
   opacity: number;
   transparent: boolean;
+  emissive?: THREE.Color;
+  emissiveIntensity?: number;
 };
 
 /** True only for real albedo/normal/etc maps — reject trimesh 1×1–4×4 stubs. */
@@ -956,6 +995,10 @@ function shadeLoadedModel(root: THREE.Object3D, bases: Map<string, ShadeBase>) {
       for (const raw of materialsOf(mesh)) {
         const m = raw as THREE.MeshStandardMaterial;
         if ("emissive" in m) {
+          const keepEmissive =
+            Boolean(mesh.userData.preserveGarageMaterial || mesh.parent?.userData.preserveGarageMaterial) &&
+            m.emissive &&
+            m.emissive.getHex() !== 0;
           bases.set(mesh.uuid, {
             color: m.color?.clone?.() ?? new THREE.Color(0xffffff),
             metalness: m.metalness ?? 0.2,
@@ -964,6 +1007,8 @@ function shadeLoadedModel(root: THREE.Object3D, bases: Map<string, ShadeBase>) {
             preserve: true,
             opacity: m.opacity ?? 1,
             transparent: Boolean(m.transparent),
+            emissive: keepEmissive ? m.emissive.clone() : undefined,
+            emissiveIntensity: keepEmissive ? (m.emissiveIntensity ?? 1) : undefined,
           });
         }
       }
@@ -1014,7 +1059,7 @@ function surface(mat: THREE.Material, alpha: number, transparent: boolean, depth
 function shell(mesh: THREE.Mesh, base: ShadeBase | undefined, alpha: number | null, glass = true) {
   for (const mat of materialsOf(mesh)) {
     if (mat) surface(mat, alpha ?? base?.opacity ?? 1, alpha != null || !!base?.transparent,
-      alpha == null && (!glass || !(mat as THREE.MeshPhysicalMaterial).transmission));
+      alpha == null && !base?.transparent && (!glass || !(mat as THREE.MeshPhysicalMaterial).transmission));
   }
 }
 
@@ -1423,6 +1468,11 @@ type Runtime = {
   ) => void;
   applyViewPreset: (id: ViewPresetId) => void;
   gizmoDragging: () => boolean;
+  updateShared991Interior?: (
+    interiorSpec: string | null | undefined,
+    bodyPaintHex: string | null | undefined,
+  ) => void;
+  syncSunroofCutaway?: () => void;
 };
 
 const orvrOption = { code: "664", name: "ORVR 加油油气回收" };
@@ -1778,8 +1828,8 @@ export function LocatorGlbViewer({
     const rim = new THREE.DirectionalLight(0xffe6c8, 0.35);
     rim.position.set(0.2, 1.5, -2.5);
     scene.add(rim);
-    const cabinFill = new THREE.PointLight(0xfff2e0, live.current.fillLight ? 0.9 : 0, 8, 2);
-    cabinFill.position.set(0, 0.55, 0.1);
+    const cabinFill = new THREE.PointLight(0xfff2e0, live.current.fillLight ? 0.65 : 0, 8, 1.4);
+    cabinFill.position.set(0, 0.85, -0.15);
     cabinFill.name = "cabinFill";
     scene.add(cabinFill);
 
@@ -2191,23 +2241,31 @@ export function LocatorGlbViewer({
             if (mat.userData.garageInteriorSurface) mat.userData.garageInteriorSurface.hex="#"+mat.color.getHexString();
           }
           if (floorMat) matFinish(raw,mat,fit);
-          mesh.userData.mediaFinish?.(mat);
-          mesh.userData.shiftFinish?.(mat,fit);
-          mesh.userData.trimFinish?.(mat,fit,live.current.bodyPaint);
-          mesh.userData.dashboardFinish?.(mat,fit);
-          mesh.userData.controlFinish?.(mat);
-          mesh.userData.clusterFinish?.(mat,fit);
-          mesh.userData.steerFinish?.(mat,fit);
-          mesh.userData.stalkFinish?.(mat,fit);
-          mesh.userData.mirrorFinish?.(mat);
-          mesh.userData.roofFinish?.(mat,fit);
-          mesh.userData.storageFinish?.(mat,fit,live.current.bodyPaint);
+          // 991.1 shared interior rig owns its own calibrated 981 finish callbacks + PBR pass via
+          // buildSharedInterior991Rig / updateInterior; skip re-running raw 981 callbacks with
+          // uncalibrated 981 `fit` so lower-dash & console panels never reset to chalky white!
+          if (!isShared991InteriorLayer(mesh.userData.assemblyId)) {
+            mesh.userData.mediaFinish?.(mat);
+            mesh.userData.shiftFinish?.(mat,fit);
+            mesh.userData.trimFinish?.(mat,fit,live.current.bodyPaint);
+            mesh.userData.dashboardFinish?.(mat,fit);
+            mesh.userData.controlFinish?.(mat);
+            mesh.userData.clusterFinish?.(mat,fit);
+            mesh.userData.steerFinish?.(mat,fit);
+            mesh.userData.stalkFinish?.(mat,fit);
+            mesh.userData.mirrorFinish?.(mat);
+            mesh.userData.roofFinish?.(mat,fit);
+            mesh.userData.storageFinish?.(mat,fit,live.current.bodyPaint);
+          }
           if (lamp && region ? lamp.get(mat) === region : selectedPart) {
             mat.emissive.setHex(0xb45028);
             mat.emissiveIntensity = doorOverlay(doorRef) ? 0.35 : hiddenPart ? 0.35 : isGhost ? 0.65 : 0.45;
           } else if (isLinked) {
             mat.emissive.setHex(0x3a6b4a);
             mat.emissiveIntensity = isGhost ? 0.35 : 0.22;
+          } else if (base?.preserve && base.emissive) {
+            mat.emissive.copy(base.emissive);
+            mat.emissiveIntensity = base.emissiveIntensity ?? 1;
           } else {
             mat.emissive.setHex(0x000000);
             mat.emissiveIntensity = 0;
@@ -2260,6 +2318,7 @@ export function LocatorGlbViewer({
         selAsm &&
         selAsm !== "body" &&
         layerEntries.has(selAsm) &&
+        !(live.current.garageMode === "exterior" && live.current.exteriorZone === "all") &&
         (Boolean(selected) || selAsm.startsWith("pm991-"))
           ? selAsm
           : null;
@@ -2305,10 +2364,30 @@ export function LocatorGlbViewer({
               (id!=="pm-suspension" || (columnVisible(name,fit) && brakeVisible(name,fit) && axleLevelVisible(name,fit) && rearSuspensionVisible(name,fit)));
             markZonePick(o,entry.wrap.visible && o.visible ? undefined : false);
           }
-          const dimmed=focusAsm ? id!==focusAsm || (structure!=="all" && owner!==structure) :
-            (isFlowStructure(structure) || structure==="mechanical") && owner!==structure;
-          for (const mat of materialsOf(o))
-            if (mat) surface(mat,dimmed ? Math.min(mat.opacity ?? 1,0.22) : 1,dimmed,!dimmed);
+          const is991ExtShowpiece =
+            ghostBody?.rel === CARRERA_991_BODY_REL &&
+            garageMode === "exterior" &&
+            (id === "pm991-int-console" ||
+              id === "pm991-int-doors" ||
+              id === "pm991-int-burmester-doors" ||
+              id === "pm991-int-seats" ||
+              id === "pm991-int-dash-upper" ||
+              id === "pm991-int-steering" ||
+              id === "pm991-int-steering-column" ||
+              id === "pm991-int-rear-cabin" ||
+              id === "pm991-int-cabin-liner" ||
+              (!entry.assembly.interiorZone && !entry.assembly.exteriorZone));
+          const dimmed=is991ExtShowpiece ? false : focusAsm ? id!==focusAsm || (garageMode==="xray" && structure!=="all" && owner!==structure) :
+            garageMode==="xray" && (isFlowStructure(structure) || structure==="mechanical") && owner!==structure;
+          const baseRec = bases.get(o.uuid);
+          const baseOp = baseRec?.opacity ?? 1;
+          const baseTrans = Boolean(baseRec?.transparent);
+          for (const mat of materialsOf(o)) {
+            if (!mat) continue;
+            const targetOp = dimmed ? Math.min(baseOp, 0.22) : baseOp;
+            const isTrans = dimmed || baseTrans || targetOp < 0.99;
+            surface(mat, targetOp, isTrans, !isTrans);
+          }
         });
       }
       if (standardFront && bodyWrap && (shared.some(g => g.id === "pm-fuel") ||
@@ -2432,13 +2511,51 @@ export function LocatorGlbViewer({
       }
     }
 
-    function frameLook(target: THREE.Vector3Tuple, eye: THREE.Vector3Tuple, near = 0.05, far = 80) {
+    type CameraGlide = {
+      startEye: THREE.Vector3;
+      endEye: THREE.Vector3;
+      startTarget: THREE.Vector3;
+      endTarget: THREE.Vector3;
+      startFov: number;
+      endFov: number;
+      near: number;
+      far: number;
+      startTime: number;
+      durationMs: number;
+    };
+    let camGlide: CameraGlide | null = null;
+    function cancelCamGlide() {
+      camGlide = null;
+    }
+
+    function frameLook(target: THREE.Vector3Tuple, eye: THREE.Vector3Tuple, near = 0.05, far = 80, fov = 45) {
+      cancelCamGlide();
+      camera.fov = fov;
       controls.target.fromArray(target);
       camera.position.fromArray(eye);
       camera.near = near;
       camera.far = far;
       camera.updateProjectionMatrix();
       controls.update();
+      invalidate();
+    }
+
+    function glideLook(target: THREE.Vector3, eye: THREE.Vector3, near: number, far: number, fov: number, durationMs = 280) {
+      camGlide = {
+        startEye: camera.position.clone(),
+        endEye: eye.clone(),
+        startTarget: controls.target.clone(),
+        endTarget: target.clone(),
+        startFov: camera.fov,
+        endFov: fov,
+        near,
+        far,
+        startTime: performance.now(),
+        durationMs,
+      };
+      camera.near = near;
+      camera.far = far;
+      camera.updateProjectionMatrix();
       invalidate();
     }
 
@@ -2499,14 +2616,42 @@ export function LocatorGlbViewer({
         const focusedBody = showLining || (standardFront && (
           (mode === "exterior" && extZoneId === "front-bumper") || (xrayOn && structure === "electronics")
         ));
+        const is991Body = ghostBody?.rel === CARRERA_991_BODY_REL;
+        const has991FullCabin =
+          is991Body &&
+          layerEntries.has("pm991-int-console") &&
+          layerEntries.has("pm991-int-dash-upper");
         bodyWrap.traverse(o => {
           if (!(o instanceof THREE.Mesh)) return;
+          if (has991FullCabin && o.name === "Cabin__991__interior_seats") {
+            o.visible = false;
+            markZonePick(o, false);
+            return;
+          }
           o.visible = true;
           if (focusedBody) return;
           shell(o, bases.get(o.uuid), xrayOn ? GARAGE_XRAY_BODY_OPACITY : null);
-          markZonePick(o, xrayOn ? false : undefined);
+          const nonPick991Cabin = is991Body && mode === "exterior" && o.name === "Cabin__991__interior_seats";
+          markZonePick(o, xrayOn || nonPick991Cabin ? false : undefined);
         });
-        if (mode === "interior") applyInteriorZoneFocus(bodyWrap, intZone, bases, live.current.reviewedInterior.links);
+        if (mode === "interior") {
+          if (ghostBody?.rel === CARRERA_991_BODY_REL) {
+            bodyWrap.traverse((o) => {
+              if (!(o instanceof THREE.Mesh)) return;
+              const isPlaceholderCabin = o.name === "Cabin__991__interior_seats";
+              if (isPlaceholderCabin && has991FullCabin) {
+                o.visible = false;
+                markZonePick(o, false);
+                return;
+              }
+              o.visible = true;
+              markZonePick(o, false);
+              shell(o, bases.get(o.uuid), isPlaceholderCabin ? 0.05 : GARAGE_XRAY_BODY_OPACITY);
+            });
+          } else {
+            applyInteriorZoneFocus(bodyWrap, intZone, bases, live.current.reviewedInterior.links);
+          }
+        }
       }
       const custom = standardFront && bodyWrap;
       if (custom) {
@@ -2519,15 +2664,88 @@ export function LocatorGlbViewer({
         inExterior = mode === "exterior";
         framed = view;
       }
+      const is991BodyVis = ghostBody?.rel === CARRERA_991_BODY_REL;
+      const sunroofCutawaySelected =
+        live.current.selectedAsm === "pm991-int-sunroof" ||
+        Boolean(live.current.selected?.startsWith("Sunroof991__")) ||
+        Boolean(live.current.linkedAsm?.has("pm991-int-sunroof"));
       for (const entry of layerEntries.values()) {
         const iz = interiorTab(entry.assembly.interiorZone);
+        const ez = entry.assembly.exteriorZone;
         const biwHidden = live.current.hideBiw && entry.assembly.garageStructure === "biw";
-        entry.wrap.visible = xrayOn ? !iz && !biwHidden && (structure !== "electronics" || entry.assembly.id==="pm-suspension" || entry.assembly.id==="pm-fuel") && structure !== "cooling"
-          : mode === "interior" && !!iz && (intZoneId === "all" || intZoneId === iz);
-        setGroupPick(entry.wrap, entry.wrap.visible);
+        const show991HqInExt =
+          is991BodyVis &&
+          mode === "exterior" &&
+          (entry.assembly.id === "pm991-int-console" ||
+            entry.assembly.id === "pm991-int-doors" ||
+            entry.assembly.id === "pm991-int-burmester-doors" ||
+            entry.assembly.id === "pm991-int-seats" ||
+            entry.assembly.id === "pm991-int-dash-upper" ||
+            entry.assembly.id === "pm991-int-steering" ||
+            entry.assembly.id === "pm991-int-steering-column" ||
+            entry.assembly.id === "pm991-int-rear-cabin" ||
+            entry.assembly.id === "pm991-int-cabin-liner" ||
+            (!iz && !ez));
+        const hideSunroofCutawayInCabin =
+          entry.assembly.id === "pm991-int-sunroof" && !sunroofCutawaySelected;
+        entry.wrap.visible = xrayOn
+          ? !iz && !ez && !biwHidden && (structure !== "electronics" || entry.assembly.id==="pm-suspension" || entry.assembly.id==="pm-fuel") && structure !== "cooling"
+          : mode === "interior"
+            ? !!iz && (intZoneId === "all" || intZoneId === iz) && !hideSunroofCutawayInCabin
+            : mode === "exterior" && (show991HqInExt || (!!ez && (extZoneId === "all" || extZoneId === ez)));
+        if (entry.assembly.id === "pm991-int-cabin-liner") {
+          entry.wrap.traverse((o) => {
+            if (!(o instanceof THREE.Mesh)) return;
+            const isFrunkMesh =
+              o.name.startsWith("Frunk991__") ||
+              Boolean(o.parent?.name?.startsWith("Frunk991__"));
+            o.visible = !show991HqInExt || !isFrunkMesh;
+          });
+        }
+        if (entry.assembly.id === "pm991-biw") {
+          entry.wrap.traverse((o) => {
+            if (!(o instanceof THREE.Mesh)) return;
+            const nm = o.name || o.parent?.name || "";
+            const hideInExt =
+              nm.includes("greenhouse_pillars") ||
+              nm.includes("front_side_members");
+            o.visible = !show991HqInExt || !hideInExt;
+          });
+        }
+        let handledPerMeshPick = false;
+        if (entry.assembly.id === "pm991-brakes") {
+          // In Exterior mode, keep the 6 under-hood brake meshes (booster/master/reservoir/ABS/hardlines) hidden,
+          // while SHOWING & enabling picking on all 6 wheel-end brake meshes (340/330mm cross-drilled rotors,
+          // V3 red Brembo 6-pot/4-pot calipers, splash shields/EPB & flex hoses) behind the 20" Carrera S wheels!
+          entry.wrap.traverse((o) => {
+            if (!(o instanceof THREE.Mesh)) return;
+            const nm = meshLabel(o) || o.name || o.parent?.name || "";
+            const isWheelEndBrake =
+              nm.includes("front_rotors_340") ||
+              nm.includes("rear_rotors_330") ||
+              nm.includes("front_calipers_6pot") ||
+              nm.includes("rear_calipers_4pot") ||
+              nm.includes("splash_shields_epb") ||
+              nm.includes("flex_hoses_sensors");
+            o.visible = !show991HqInExt || isWheelEndBrake;
+            if (show991HqInExt) {
+              markZonePick(o, isWheelEndBrake);
+            }
+          });
+          if (show991HqInExt) handledPerMeshPick = true;
+        }
+        if (entry.assembly.id === "pm991-electrical") {
+          entry.wrap.traverse((o) => {
+            if (!(o instanceof THREE.Mesh)) return;
+            o.visible = !show991HqInExt;
+          });
+        }
+        if (!handledPerMeshPick) {
+          setGroupPick(entry.wrap, entry.wrap.visible && !show991HqInExt);
+        }
       }
       if (custom) applyHighlights();
-      else if (xrayOn) applyFocusDim(structure);
+      else if (xrayOn || (is991BodyVis && (mode === "interior" || mode === "exterior"))) applyFocusDim(structure);
       if (flowRoot) {
         const showFlows = xrayOn && structure !== "mechanical" && structure !== "electronics" && structure !== "cooling";
         flowRoot.visible = showFlows;
@@ -2539,8 +2757,34 @@ export function LocatorGlbViewer({
         setGroupPick(flowRoot, showFlows);
       }
       applySoftTopVisibility(worldRoot, live.current.hideSoftTop);
+      invalidate();
     }
 
+
+    let shared991Rig: SharedInterior991Rig | null = null;
+    let shared991RigPromise: Promise<SharedInterior991Rig | null> | null = null;
+    function getShared991Rig(): Promise<SharedInterior991Rig | null> {
+      if (shared991RigPromise) return shared991RigPromise;
+      shared991RigPromise = buildSharedInterior991Rig({
+        loadGlb: (rel, clone) => store.load(rel, Boolean(clone)),
+        interiorSpec: live.current.reviewedInterior.interior,
+        bodyPaintHex: live.current.bodyPaint,
+        invalidate,
+      })
+        .then((rig) => {
+          if (disposed) {
+            rig.dispose();
+            return null;
+          }
+          shared991Rig = rig;
+          return rig;
+        })
+        .catch((e) => {
+          if (!disposed) console.warn("shared_991_interior_fallback", e);
+          return null;
+        });
+      return shared991RigPromise;
+    }
 
     async function addMechLayer(layer: XrayAssembly) {
       if (layerEntries.has(layer.id)) return;
@@ -2548,8 +2792,20 @@ export function LocatorGlbViewer({
       const drive = standardFront && layer.id==="pm-302-000" && layer.glbRel==="petka-models/merged/driveline.glb";
       const serviceLayer = standardFront && (layer.glbRel === "petka-models/merged/fuel.glb" ||
         layer.glbRel === "petka-models/201-020.glb" || layer.glbRel === "petka-models/604-000.glb");
+      let usedShared991Hq = false;
       try {
-        glbScene = await store.load(layer.glbRel, drive || serviceLayer || layer.id === "pm-suspension" || layer.id === "pm-cooling" || layer.interiorZone === "liner");
+        if (ghostBody?.rel === CARRERA_991_BODY_REL && isShared991InteriorLayer(layer.id)) {
+          const rig = await getShared991Rig();
+          if (disposed) return;
+          if (rig) {
+            glbScene = rig.groups[layer.id];
+            usedShared991Hq = true;
+          } else {
+            glbScene = await store.load(layer.glbRel, false);
+          }
+        } else {
+          glbScene = await store.load(layer.glbRel, drive || serviceLayer || layer.id === "pm-suspension" || layer.id === "pm-cooling" || layer.interiorZone === "liner");
+        }
       } catch (e) {
         if (!disposed) console.error("glb_load_fail", layer.id, layer.glbRel, e);
         return;
@@ -2572,9 +2828,39 @@ export function LocatorGlbViewer({
       }
       if (standardFront && layer.id === "pm-cooling" && layer.glbRel === "petka-models/merged/cooling.glb")
         prepareCooling(glbScene, frontVersion);
-      if (layer.interiorZone === "liner") rebuildLuggage(glbScene, layer.id, standardFront);
-      shadeLoadedModel(glbScene, bases);
-      applyGlassMaterials(glbScene, bases);
+      if (standardFront && layer.interiorZone === "liner") rebuildLuggage(glbScene, layer.id, standardFront);
+      if (layer.id.startsWith("pm991-int-")) {
+        glbScene.traverse((o) => {
+          o.userData.preserveGarageMaterial = true;
+        });
+        if (!usedShared991Hq) {
+          apply991CustomInteriorColors(glbScene, live.current.reviewedInterior.interior);
+        }
+      }
+      if (!usedShared991Hq) {
+        shadeLoadedModel(glbScene, bases);
+        applyGlassMaterials(glbScene, bases);
+      } else {
+        glbScene.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh) return;
+          const raw = Array.isArray(m.material) ? m.material[0] : m.material;
+          const std = raw as THREE.MeshStandardMaterial | undefined;
+          if (std && "color" in std) {
+            bases.set(m.uuid, {
+              color: std.color?.clone?.() ?? new THREE.Color(0xffffff),
+              metalness: std.metalness ?? 0.2,
+              roughness: std.roughness ?? 0.5,
+              vertexColors: Boolean(std.vertexColors),
+              preserve: true,
+              opacity: std.opacity ?? 1,
+              transparent: Boolean(std.transparent),
+              emissive: std.emissive && std.emissive.getHex() !== 0 ? std.emissive.clone() : undefined,
+              emissiveIntensity: std.emissive && std.emissive.getHex() !== 0 ? (std.emissiveIntensity ?? 1) : undefined,
+            });
+          }
+        });
+      }
       const preview = live.current.preview;
       const t = preview?.[layer.id] ?? layer.transform;
       const parent = new THREE.Group();
@@ -2614,8 +2900,30 @@ export function LocatorGlbViewer({
       layerEntries.set(layer.id, { wrap: parent, assembly: layer, sides });
       worldRoot.add(parent);
       if (garageUnified && live.current.garageMode !== "xray") {
-        parent.visible = false;
+        const show991HqNow =
+          ghostBody?.rel === CARRERA_991_BODY_REL &&
+          live.current.garageMode === "exterior" &&
+          (layer.id === "pm991-int-console" ||
+            layer.id === "pm991-int-doors" ||
+            layer.id === "pm991-int-burmester-doors" ||
+            layer.id === "pm991-int-seats" ||
+            layer.id === "pm991-int-dash-upper" ||
+            layer.id === "pm991-int-steering" ||
+            layer.id === "pm991-int-steering-column" ||
+            layer.id === "pm991-int-rear-cabin" ||
+            layer.id === "pm991-int-cabin-liner");
+        parent.visible = show991HqNow;
+        if (layer.id === "pm991-int-cabin-liner" && show991HqNow) {
+          parent.traverse((o) => {
+            if (!(o instanceof THREE.Mesh)) return;
+            const isFrunkMesh =
+              o.name.startsWith("Frunk991__") ||
+              Boolean(o.parent?.name?.startsWith("Frunk991__"));
+            if (isFrunkMesh) o.visible = false;
+          });
+        }
         setGroupPick(parent, false);
+        if (show991HqNow) invalidate();
       } else invalidate();
     }
 
@@ -2740,6 +3048,120 @@ export function LocatorGlbViewer({
     }
 
     function applyViewPreset(id: ViewPresetId) {
+      const is991 = ghostBody?.rel === CARRERA_991_BODY_REL;
+      const garageSpecs: Record<
+        GarageCameraPresetId,
+        { eye: THREE.Vector3Tuple; target: THREE.Vector3Tuple; fov: number; near: number }
+      > = is991
+        ? {
+            "ext-rear-left-45": {
+              eye: [3.10, 1.42, -3.22],
+              target: [0.0, 0.56, -0.16],
+              fov: 42,
+              near: 0.05,
+            },
+            "int-driver": {
+              eye: [0.34, 1.00, -0.34],
+              target: [0.12, 0.78, 0.42],
+              fov: 50,
+              near: 0.01,
+            },
+            "int-passenger": {
+              eye: [-0.36, 0.99, -0.34],
+              target: [0.02, 0.78, 0.42],
+              fov: 50,
+              near: 0.01,
+            },
+            "int-rear-center": {
+              eye: [0.0, 1.02, -0.96],
+              target: [0.0, 0.76, 0.42],
+              fov: 54,
+              near: 0.01,
+            },
+            "xray-full-iso": {
+              eye: [3.25, 2.55, 2.35],
+              target: [0.0, 0.42, -0.08],
+              fov: 40,
+              near: 0.05,
+            },
+            "xray-underbody-rear": {
+              eye: [1.35, -0.52, -3.15],
+              target: [0.0, 0.36, -1.08],
+              fov: 42,
+              near: 0.05,
+            },
+            "xray-front-bay": {
+              eye: [2.05, 1.48, 2.55],
+              target: [0.0, 0.44, 1.22],
+              fov: 40,
+              near: 0.04,
+            },
+          }
+        : {
+            "ext-rear-left-45": {
+              eye: [2.80, 1.22, -2.95],
+              target: [0.0, 0.38, -0.04],
+              fov: 42,
+              near: 0.05,
+            },
+            "int-driver": {
+              eye: [0.34, 0.86, -0.32],
+              target: [0.12, 0.64, 0.44],
+              fov: 50,
+              near: 0.01,
+            },
+            "int-passenger": {
+              eye: [-0.36, 0.85, -0.32],
+              target: [0.02, 0.64, 0.44],
+              fov: 50,
+              near: 0.01,
+            },
+            "int-rear-center": {
+              eye: [0.0, 0.90, -0.82],
+              target: [0.0, 0.64, 0.44],
+              fov: 54,
+              near: 0.01,
+            },
+            "xray-full-iso": {
+              eye: [3.05, 2.35, 2.20],
+              target: [0.0, 0.28, -0.04],
+              fov: 40,
+              near: 0.05,
+            },
+            "xray-underbody-rear": {
+              eye: [1.30, -0.58, -2.95],
+              target: [0.0, 0.24, -0.88],
+              fov: 42,
+              near: 0.05,
+            },
+            "xray-front-bay": {
+              eye: [1.95, 1.32, 2.40],
+              target: [0.0, 0.30, 1.15],
+              fov: 40,
+              near: 0.04,
+            },
+          };
+
+      if (id in garageSpecs) {
+        const spec = garageSpecs[id as GarageCameraPresetId];
+        const eV = new THREE.Vector3(...spec.eye);
+        const tV = new THREE.Vector3(...spec.target);
+        if (is991) {
+          const refWrap =
+            layerEntries.get("pm991-biw")?.wrap ??
+            layerEntries.get("pm991-int-dash-upper")?.wrap ??
+            layerEntries.get("pm991-int-console")?.wrap ??
+            bodyWrap;
+          if (refWrap) {
+            refWrap.updateMatrixWorld(true);
+            eV.applyMatrix4(refWrap.matrixWorld);
+            tV.applyMatrix4(refWrap.matrixWorld);
+          }
+        }
+        glideLook(tV, eV, spec.near, 80, spec.fov, 280);
+        return;
+      }
+
       const box = new THREE.Box3().setFromObject(worldRoot);
       const center = box.isEmpty()
         ? new THREE.Vector3(0, 0.2, 0)
@@ -2748,12 +3170,12 @@ export function LocatorGlbViewer({
         ? new THREE.Vector3(2, 1, 4)
         : box.getSize(new THREE.Vector3());
       const dist = Math.max(size.x, size.y, size.z, 0.5) * 1.6;
-      const offsets = {
+      const offsets: Record<Exclude<ViewPresetId, GarageCameraPresetId>, THREE.Vector3Tuple> = {
         front: [0,0,dist], back: [0,0,-dist], left: [-dist,0,0], right: [dist,0,0],
         top: [0,dist,0.01], bottom: [0,-dist,0.01], iso: [dist*0.75,dist*0.55,dist*0.85],
       };
-      const [x,y,z] = offsets[id];
-      frameLook(center.toArray(), [center.x+x,center.y+y,center.z+z], dist/200, dist*40);
+      const [x,y,z] = offsets[id as Exclude<ViewPresetId, GarageCameraPresetId>];
+      frameLook(center.toArray(), [center.x+x,center.y+y,center.z+z], dist/200, dist*40, 45);
     }
 
     transformControls.addEventListener("dragging-changed", (event) => {
@@ -2785,6 +3207,98 @@ export function LocatorGlbViewer({
       attachGizmo,
       applyViewPreset,
       gizmoDragging: () => gizmoDragging,
+      updateShared991Interior: (spec, paint) => {
+        shared991Rig?.updateInterior(spec, paint, bases);
+        for (const [id, entry] of layerEntries) {
+          if (id.startsWith("pm991-int-") && !isShared991InteriorLayer(id)) {
+            apply991CustomInteriorColors(entry.wrap, spec, bases);
+          }
+        }
+        invalidate();
+      },
+      syncSunroofCutaway: () => {
+        const sr = layerEntries.get("pm991-int-sunroof");
+        if (!sr || live.current.garageMode !== "interior") return;
+        const iz = interiorTab(sr.assembly.interiorZone);
+        const intZoneId = live.current.interiorZone;
+        const show =
+          !!iz &&
+          (intZoneId === "all" || intZoneId === iz) &&
+          (live.current.selectedAsm === "pm991-int-sunroof" ||
+            Boolean(live.current.selected?.startsWith("Sunroof991__")) ||
+            Boolean(live.current.linkedAsm?.has("pm991-int-sunroof")));
+        sr.wrap.visible = show;
+        setGroupPick(sr.wrap, show);
+      },
+    };
+
+    const debugWin = window as unknown as Record<string, unknown>;
+    debugWin.__flatSixViewer = {
+      setCarCamera: (
+        eye: [number, number, number],
+        target: [number, number, number],
+        fov = 45,
+        near = 0.01,
+      ) => {
+        cancelCamGlide();
+        const refWrap =
+          layerEntries.get("pm991-int-dash-upper")?.wrap ??
+          layerEntries.get("pm991-int-console")?.wrap ??
+          bodyWrap;
+        const eV = new THREE.Vector3(...eye);
+        const tV = new THREE.Vector3(...target);
+        if (refWrap) {
+          refWrap.updateMatrixWorld(true);
+          eV.applyMatrix4(refWrap.matrixWorld);
+          tV.applyMatrix4(refWrap.matrixWorld);
+        }
+        camera.fov = fov;
+        camera.near = near;
+        camera.far = 80;
+        camera.position.copy(eV);
+        controls.target.copy(tV);
+        const prevDamp = controls.enableDamping;
+        controls.enableDamping = false;
+        camera.updateProjectionMatrix();
+        controls.update();
+        controls.enableDamping = prevDamp;
+        renderer.render(scene, camera);
+        invalidate();
+      },
+      setShellVisible: (show: boolean) => {
+        if (bodyWrap) bodyWrap.visible = show;
+        renderer.render(scene, camera);
+        invalidate();
+      },
+      setDoorSideVisible: (side: "left" | "right", show: boolean) => {
+        for (const lid of ["pm991-int-doors", "pm991-int-burmester-doors"]) {
+          const entry = layerEntries.get(lid);
+          if (!entry) continue;
+          entry.wrap.traverse((o: THREE.Object3D) => {
+            const gp = String(o.userData?.garagePartName ?? o.name ?? "");
+            if (side === "left" && (gp.includes("_left") || gp === "Shared991__door_hinges_hardware")) {
+              o.visible = show;
+            }
+            if (side === "right" && gp.includes("_right")) {
+              o.visible = show;
+            }
+          });
+        }
+        renderer.render(scene, camera);
+        invalidate();
+      },
+      setSeatVisible: (side: "left" | "right", show: boolean) => {
+        const entry = layerEntries.get("pm991-int-seats");
+        if (entry) {
+          entry.wrap.traverse((o: THREE.Object3D) => {
+            const gp = String(o.userData?.garagePartName ?? "");
+            if (side === "left" && gp === "Shared991__front_seat_left") o.visible = show;
+            if (side === "right" && gp === "Shared991__front_seat_right") o.visible = show;
+          });
+        }
+        renderer.render(scene, camera);
+        invalidate();
+      },
     };
 
     let raf = 0, visible = false, lost = renderer.getContext().isContextLost();
@@ -2800,15 +3314,31 @@ export function LocatorGlbViewer({
       raf = 0;
       if (disposed || !visible || lost) return;
       if (advanceDoor?.(viewingDoor(), performance.now())) invalidate();
-      previousEye.copy(camera.position);
-      previousTarget.copy(controls.target);
-      controls.update();
-      const motion = Math.max(previousEye.distanceToSquared(camera.position), previousTarget.distanceToSquared(controls.target));
-      if (motion > camera.position.distanceToSquared(controls.target) * 1e-10) invalidate();
-      else if (motion > 1e-24) {
+      if (camGlide) {
+        const elapsed = performance.now() - camGlide.startTime;
+        const rawT = Math.min(1, Math.max(0, elapsed / Math.max(1, camGlide.durationMs)));
+        const ease = 1 - Math.pow(1 - rawT, 3);
+        camera.position.lerpVectors(camGlide.startEye, camGlide.endEye, ease);
+        controls.target.lerpVectors(camGlide.startTarget, camGlide.endTarget, ease);
+        camera.fov = camGlide.startFov + (camGlide.endFov - camGlide.startFov) * ease;
+        camera.updateProjectionMatrix();
+        const prevDamp = controls.enableDamping;
         controls.enableDamping = false;
         controls.update();
-        controls.enableDamping = true;
+        controls.enableDamping = prevDamp;
+        if (rawT < 1) invalidate();
+        else camGlide = null;
+      } else {
+        previousEye.copy(camera.position);
+        previousTarget.copy(controls.target);
+        controls.update();
+        const motion = Math.max(previousEye.distanceToSquared(camera.position), previousTarget.distanceToSquared(controls.target));
+        if (motion > camera.position.distanceToSquared(controls.target) * 1e-10) invalidate();
+        else if (motion > 1e-24) {
+          controls.enableDamping = false;
+          controls.update();
+          controls.enableDamping = true;
+        }
       }
       renderer.render(scene, camera);
       const overlay = viewingDoor() && doorOverlay(live.current.selected);
@@ -2829,6 +3359,7 @@ export function LocatorGlbViewer({
       }
       if (bodyWrap) store.release();
     }
+    controls.addEventListener("start", cancelCamGlide);
     controls.addEventListener("change", invalidate);
     controls.addEventListener("end", invalidate);
     transformControls.addEventListener("change", invalidate);
@@ -2922,8 +3453,12 @@ export function LocatorGlbViewer({
         if (!(o instanceof THREE.Mesh) || o.userData.pickIgnore) return;
         const asm = o.userData.assemblyId;
         if (!o.userData.ghost && garageUnified && mode !== "xray" && asm && asm !== "body" && !sharedMesh(o)) {
-          const iz = interiorTab(layerEntries.get(asm)?.assembly.interiorZone);
-          if (!iz || mode !== "interior" || (live.current.interiorZone !== "all" && live.current.interiorZone !== iz)) return;
+          const entry = layerEntries.get(asm);
+          const iz = interiorTab(entry?.assembly.interiorZone);
+          const ez = entry?.assembly.exteriorZone;
+          const allowInt = Boolean(iz && mode === "interior" && (live.current.interiorZone === "all" || live.current.interiorZone === iz));
+          const allowExt = Boolean(ez && mode === "exterior" && (live.current.exteriorZone === "all" || live.current.exteriorZone === ez));
+          if (!allowInt && !allowExt) return;
         }
         collectHits(o, hits);
       });
@@ -3068,7 +3603,7 @@ export function LocatorGlbViewer({
               splitWheelCaps(bodyScene, frontVersion === "spyder");
             }
             if (is991Body) {
-              prepareCarrera991(bodyScene);
+              prepareCarrera991(bodyScene, { onReady: invalidate });
             }
             shadeLoadedModel(bodyScene, bases);
             applyGlassMaterials(bodyScene, bases);
@@ -3293,7 +3828,9 @@ export function LocatorGlbViewer({
         retainedView.current = { target: controls.target.clone(), eye: camera.position.clone() };
       }
       runtimeRef.current = null;
+      delete debugWin.__flatSixViewer;
       stopDrawing();
+      controls.removeEventListener("start", cancelCamGlide);
       controls.removeEventListener("change", invalidate);
       controls.removeEventListener("end", invalidate);
       transformControls.removeEventListener("change", invalidate);
@@ -3306,6 +3843,8 @@ export function LocatorGlbViewer({
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
       controls.dispose();
       transformControls.dispose();
+      shared991Rig?.dispose();
+      shared991Rig = null;
       store.retire(worldRoot, switching);
       disposeVehicleSurfaceMaps(bases);
       disposeReviewedInteriorMaps(bases);
@@ -3342,8 +3881,11 @@ export function LocatorGlbViewer({
   }, [hasContent]);
 
   useEffect(() => {
-    runtimeRef.current?.applyHighlights(true);
-  }, [selectedMeshName, selectedLampRegion, linkedMeshNames, selectedAssemblyId, linkedAssemblyIds]);
+    const rt = runtimeRef.current;
+    if (!rt) return;
+    rt.syncSunroofCutaway?.();
+    rt.applyHighlights(true);
+  }, [selectedMeshName, selectedLampRegion, linkedMeshNames, selectedAssemblyId, linkedAssemblyIds, garageViewMode, interiorZone]);
 
   useEffect(() => {
     const rt = runtimeRef.current;
@@ -3411,7 +3953,7 @@ export function LocatorGlbViewer({
   useEffect(() => {
     const rt = runtimeRef.current;
     if (!rt?.cabinFill) return;
-    rt.cabinFill.intensity = interiorFillLight ? 0.9 : 0;
+    rt.cabinFill.intensity = interiorFillLight ? 0.65 : 0;
     rt.invalidate();
   }, [interiorFillLight]);
 
@@ -3425,7 +3967,8 @@ export function LocatorGlbViewer({
       }
     }
     if (rt.layerEntries.size) rt.applyHighlights();
-  }, [interiorHex, interiorSpec, interiorModelLinks]);
+    rt.updateShared991Interior?.(interiorSpec, bodyPaintHex);
+  }, [interiorHex, interiorSpec, interiorModelLinks, bodyPaintHex]);
 
   if (!hasContent) {
     return (

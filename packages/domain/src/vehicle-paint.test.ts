@@ -4,7 +4,9 @@ import {
   DEFAULT_TOP_OPTION,
   DEFAULT_INTERIOR_OPTION,
   INTERIOR_OPTIONS_SPEC,
+  INTERIOR_OPTIONS_991_1,
   PAINT_OPTIONS,
+  PAINT_OPTIONS_991_1,
   resolveBodyPaintFinish,
   resolveBodyPaintHex,
   resolveBodyPaintPbr,
@@ -138,5 +140,43 @@ describe("vehicle-paint", () => {
     const dsn = INTERIOR_OPTIONS_SPEC.find((i) => i.code === "DSN");
     expect(dsn?.en).toBe("Alcantara Black/Carmine Red");
     expect(formatSpecLabel(dsn!)).toContain("Alcantara Black/Carmine Red");
+  });
+
+  it("covers all 991.1 factory paints and two-tone interiors", () => {
+    expect(PAINT_OPTIONS_991_1.length).toBeGreaterThanOrEqual(25);
+    for (const p of PAINT_OPTIONS_991_1) {
+      expect(resolveBodyPaintHex(p.en)).toBe(p.hex);
+      expect(resolveBodyPaintHex(p.code)).toBe(p.hex);
+      expect(resolvePaintCode(p.en)).toBe(p.code);
+    }
+    expect(INTERIOR_OPTIONS_991_1.length).toBeGreaterThanOrEqual(25);
+    for (const i of INTERIOR_OPTIONS_991_1) {
+      expect(resolveInteriorHex(i.code)).toBe(i.hex);
+      expect(resolveInteriorCode(i.code)).toBe(i.code);
+      const app = resolveInteriorAppearance(i.code);
+      expect(app.code).toBe(i.code);
+    }
+    const br = resolveInteriorAppearance("BR");
+    expect(br.layout).toBe("two-tone");
+    expect(br.primaryHex).toBe("#1A1A1C");
+    expect(br.secondaryHex).toBe("#8A8E94");
+    expect(br.carpetHex).toBe("#8A8E94");
+
+    const bm = resolveInteriorAppearance("BM");
+    expect(bm.layout).toBe("two-tone");
+    expect(bm.primaryHex).toBe("#1A1A1C");
+    expect(bm.secondaryHex).toBe("#8A1820");
+    expect(bm.carpetHex).toBe("#1A1A1C");
+
+    const bg = resolveInteriorAppearance("BG");
+    expect(bg.layout).toBe("two-tone");
+    expect(bg.primaryHex).toBe("#1A1A1C");
+    expect(bg.secondaryHex).toBe("#6E1824");
+
+    const fz = resolveInteriorAppearance("FZ");
+    expect(fz.layout).toBe("two-tone");
+    expect(fz.primaryHex).toBe("#3A2820");
+    expect(fz.secondaryHex).toBe("#9E633A");
+    expect(fz.carpetHex).toBe("#3A2820");
   });
 });

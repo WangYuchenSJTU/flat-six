@@ -1,7 +1,7 @@
 {
-  "version": 1,
-  "vehicle": "2012/2013 Porsche 911 Carrera S (991.1 Coupe, 3.8L MA1.03, 7DT45 PDK, RWD, Non-PSE, Non-X51, Iron Brakes)",
-  "note": "991.1 全车 11 个底盘透视总成共 55 个 3D 分件的 Porsche PETKA / OEM 零件号清单；订购硬件前请按实车 VIN 核对最新后继号后缀。",
+  "version": 7,
+  "vehicle": "2012/2013 Porsche 911 Carrera S (991.1 Coupe, 3.8L MA1.03, 7DT45 PDK, RWD, Non-PSE, Non-X51, Iron Brakes, PR 651 Sunroof)",
+  "note": "991.1 全车 11 个底盘透视总成（63 分件）+ 8 个内饰 3D 总成（53 分件，含全新 PR 651 电动滑动/上掀天窗及驱动电机 9 分件），共 116 个 3D 分件的 Porsche PETKA / OEM 零件号清单；订购硬件前请按实车 VIN 核对最新后继号后缀。",
   "subparts": [
     {
       "assemblyId": "pm991-biw",
@@ -179,11 +179,29 @@
     {
       "assemblyId": "pm991-suspension",
       "meshName": "Front_Subframe_Steering",
-      "nameZh": "前铸铝副车架与 EPS 电动转向机（选装 658）",
+      "nameZh": "前铸铝副车架与 EPS 电动转向机（左舵 · 选装 658）",
       "oemNumber": "991.341.081.16",
       "relatedOems": ["991.347.011.14"],
       "petGroup": "PET 401-000 / 403-000",
-      "applicability": "991.1 后驱前桥主副车架（991.341.081.16）+ 左舵电动助力转向机（991.347.011.14，支持动力转向升级版 658）"
+      "applicability": "991.1 后驱前桥主副车架（991.341.081.16）+ 左舵电动助力转向机（991.347.011.14，左侧输入小齿轮塔座与右侧偏置伺服电机，支持动力转向升级版 658）"
+    },
+    {
+      "assemblyId": "pm991-suspension",
+      "meshName": "Steering_Column_Lower_Shaft_991",
+      "nameZh": "转向柱下溃缩延长管、双万向节中间转向轴与紧固叉（左舵）",
+      "oemNumber": "991.347.023.03",
+      "relatedOems": ["991.347.024.03", "991.347.015.08", "WHT.004.955.A"],
+      "petGroup": "PET 403-010",
+      "applicability": "991.1 左舵（PR 098）衔接驾驶舱转向柱主轴与前桥 EPS 转向机输入小齿轮的完整机械传动轴总成：含溃缩外护套与脚窝铸铝支座、上下锻造铝/钢双十字轴万向节、哑光黑减振伸缩套筒、精加工双 D 型滑移钢轴及 M8×30 Torx 锁紧螺栓（WHT.004.955.A）"
+    },
+    {
+      "assemblyId": "pm991-suspension",
+      "meshName": "Steering_Firewall_Boot_991",
+      "nameZh": "转向轴前防火墙波纹橡胶防尘密封套与三孔三角铝法兰",
+      "oemNumber": "991.347.037.02",
+      "relatedOems": ["991.347.037.01", "991.347.037.00"],
+      "petGroup": "PET 403-010",
+      "applicability": "991.1 左舵前防火墙转向轴穿孔处五褶 EPDM 隔音防水波纹密封套（991.347.037.02），配三螺栓圆角三角形冲压铝安装法兰板与不锈钢卡箍"
     },
     {
       "assemblyId": "pm991-suspension",
@@ -270,6 +288,15 @@
       "defaultSkus": ["991-air-filter"]
     },
     {
+      "assemblyId": "pm991-intake",
+      "meshName": "Intake_Sound_Symposer",
+      "nameZh": "Sound Symposer 进气声浪传导膜片阀、电磁阀与后窗下沿向上声学出口（PR I155）",
+      "oemNumber": "991.110.220.02",
+      "relatedOems": ["991.110.282.00", "7PP.906.270"],
+      "petGroup": "PET 107-005 / PR I155",
+      "applicability": "991.1 Carrera S 标配机械声浪传导总成：自空滤箱与电子节气门之间的波纹橡胶进气套左侧 T 型分支引出，经带 8 扣卡箍的锥形 PA66 膜片谐振腔、Sport 真空阀门执行器、Pierburg 3 通切换电磁阀（7PP.906.270）与沿左侧进气歧管前行的 PA12 波纹声学管路，向上穿过白车身后隔板与后窗下沿冲压横梁下方的声学凹槽圆孔，以齐平三卡扣敞口圆筒口朝上隐蔽导入座舱"
+    },
+    {
       "assemblyId": "pm991-exhaust",
       "meshName": "Header_Cat_Left",
       "nameZh": "左侧等长排气歧管与三元催化器（1–3 缸）",
@@ -333,71 +360,145 @@
     },
     {
       "assemblyId": "pm991-fuel",
-      "meshName": "Fuel_Tank_64L_991",
-      "nameZh": "前置 64L 吹塑燃油箱总成（后驱左舵）",
+      "meshName": "Fuel991__tank_shell_64l",
+      "nameZh": "前置 64L 吹塑 HDPE 燃油箱本体（后驱左舵）",
       "oemNumber": "991.201.021.04",
-      "relatedOems": ["991.201.421.00", "991.620.141.01", "991.620.831.00", "991.201.331.00"],
+      "relatedOems": ["991.201.021.05"],
       "petGroup": "PET 201-000 · 图位 7",
-      "applicability": "991.1 后驱标准 64L 油箱（PR 098；含顶法兰 421.00、箱内油泵 141.01、油位传感器 831.00）"
+      "applicability": "991.1 Carrera S 后驱标准 64L 吹塑高密度聚乙烯燃油箱本体（PR 098 左舵，含顶部排气盖板与管路卡扣座；选装 90L 扩大油箱 PR 082 另计）"
     },
     {
       "assemblyId": "pm991-fuel",
-      "meshName": "Fuel_Filler_Neck_991",
-      "nameZh": "燃油加注接管与油箱盖",
+      "meshName": "Fuel991__pump_flange_unit",
+      "nameZh": "箱内燃油泵、顶法兰、锁紧螺母与调压滤清器",
+      "oemNumber": "991.201.421.00",
+      "relatedOems": ["991.620.141.01", "991.201.623.00", "991.201.331.00"],
+      "petGroup": "PET 201-000 · 图位 2/3/5",
+      "applicability": "991.1 燃油箱顶部白色 POM 输油法兰总成（421.00）、12 齿不锈钢锁紧螺母与密封圈（623.00）、箱内集成低压电动油泵（620.141.01）及调压滤清器（331.00）"
+    },
+    {
+      "assemblyId": "pm991-fuel",
+      "meshName": "Fuel991__level_sender_control",
+      "nameZh": "燃油液位传感器（主/副）与油泵控制模块（EKP）",
+      "oemNumber": "991.620.831.00",
+      "relatedOems": ["991.620.833.01", "991.618.023.02"],
+      "petGroup": "PET 201-000 · 图位 4 / 902-000",
+      "applicability": "991.1 后驱 64L 油箱主/副油位浮子传感器（831.00 / 833.01）与铝散热片燃油泵控制单元 EKP（991.618.023.02）及连接线束"
+    },
+    {
+      "assemblyId": "pm991-fuel",
+      "meshName": "Fuel991__tank_mounting_straps",
+      "nameZh": "油箱底部承重加强托板与紧固绑带支架",
+      "oemNumber": "991.201.107.01",
+      "relatedOems": ["991.504.233.02"],
+      "petGroup": "PET 201-000 · 图位 18 / 801-005",
+      "applicability": "991.1 燃油箱底部双道冷轧钢紧固绑带（107.01）、防磨橡胶衬垫、横向加强托板（504.233.02）与左前蓝色 PA66 定位 L 型支架"
+    },
+    {
+      "assemblyId": "pm991-fuel",
+      "meshName": "Fuel991__filler_neck_tube",
+      "nameZh": "右前翼子板燃油加注管与防回流单向阀",
       "oemNumber": "991.201.044.06",
-      "relatedOems": ["991.201.044.07", "991.201.241.01", "991.201.812.00"],
+      "relatedOems": ["991.201.044.07", "991.201.812.00"],
       "petGroup": "PET 201-000 · 图位 11",
-      "applicability": "991.1 非 ORVR 标准版加注管（PR −664；ORVR 版为 044.07；配油箱盖 991.201.241.01）"
+      "applicability": "991.1 非 ORVR 标准版（PR −664）S 弯燃油加注管（044.06；美规 ORVR 版为 044.07）、灰色橡胶入口衬套、不锈钢喉箍、绿色防倾翻排气阀（812.00）及双回气管"
     },
     {
       "assemblyId": "pm991-fuel",
-      "meshName": "Fuel_Supply_Lines_991",
-      "nameZh": "底盘中央通道燃油供油与回油硬管",
-      "oemNumber": "991.201.361.03",
-      "relatedOems": ["991.201.251.00"],
-      "petGroup": "PET 201-005",
-      "applicability": "991.1 中通道左侧供油/净化管路总成（按实车排放规格核对）"
+      "meshName": "Fuel991__filler_cap_pocket",
+      "nameZh": "燃油加注口旋转油箱盖（含防丢拉绳与密封圈）",
+      "oemNumber": "991.201.241.01",
+      "relatedOems": ["991.201.241.00"],
+      "petGroup": "PET 201-000 · 图位 14",
+      "applicability": "991.1/981 通用防静电旋拧式油箱内盖（241.01 替代 241.00），带周向滚花握棱、EPDM 密封 O 型圈与 PA 防丢拉绳"
+    },
+    {
+      "assemblyId": "pm991-fuel",
+      "meshName": "Fuel991__tunnel_supply_hardline",
+      "nameZh": "底盘中央通道低压供油硬管与管夹总成",
+      "oemNumber": "991.201.965.00",
+      "relatedOems": ["991.201.265.02"],
+      "petGroup": "PET 201-005 · 图位 1",
+      "applicability": "991.1 贯通白车身中通道左侧的 5 bar 低压不锈钢供油硬管总成（前接油泵红口快插，后沿 PDK 左侧通往后机舱高压油泵）及通道固定管夹"
+    },
+    {
+      "assemblyId": "pm991-fuel",
+      "meshName": "Fuel991__engine_hpfp_feed",
+      "nameZh": "MA1.03 高压燃油泵（HPFP）与机舱低压过渡软管",
+      "oemNumber": "9A1.110.315.08",
+      "relatedOems": ["9A1.110.315.HX"],
+      "petGroup": "PET 107-055 · 图位 1",
+      "applicability": "991.1 3.8L MA1.03 凸轮轴驱动博世 HDP5 缸内直喷高压燃油泵（最高 120 bar；315.08 / 翻新号 315.HX），含顶部油量控制电磁阀 MSV 与编织过渡软管"
+    },
+    {
+      "assemblyId": "pm991-fuel",
+      "meshName": "Fuel991__dfi_rails_left_right",
+      "nameZh": "左右缸列 DFI 高压共轨油轨、跨接硬管与轨压传感器",
+      "oemNumber": "9A1.110.859.90",
+      "relatedOems": ["9A1.110.860.04", "948.606.230.03", "9A1.110.092.41"],
+      "petGroup": "PET 107-055 · 图位 4/5/8",
+      "applicability": "991.1 3.8L MA1.03 左侧（859.90）/ 右侧（860.04）不锈钢高压共轨分配油轨、缸列跨接高压不锈钢油管（092.41）及高压轨压传感器（948.606.230.03）"
+    },
+    {
+      "assemblyId": "pm991-fuel",
+      "meshName": "Fuel991__dfi_injectors_6cyl",
+      "nameZh": "6 缸缸内直喷（DFI）高压喷油嘴总成（×6）",
+      "oemNumber": "9A1.110.128.06",
+      "relatedOems": ["9A1.110.128.23", "9A1.110.128.AX"],
+      "petGroup": "PET 107-055 · 图位 10",
+      "applicability": "991.1 3.8L MA1.03 六缸高压多孔直喷喷油嘴（全车 6 支，严格按 118 mm 缸距分布于左右缸盖；128.06 后继 128.23）"
     },
     {
       "assemblyId": "pm991-evap",
-      "meshName": "tripo_part_0",
-      "nameZh": "活性炭罐总成",
+      "meshName": "Evap991__carbon_canister",
+      "nameZh": "活性炭罐总成（991.1 非 ORVR 标准版）",
       "oemNumber": "991.201.221.02",
+      "relatedOems": ["991.201.221.00"],
       "petGroup": "PET 201-020 · 图位 1",
-      "applicability": "991/981 前平台共用件（非 ORVR 标准版 PR −664）"
+      "applicability": "991.1 前备箱后缘中央（紧邻 64L 油箱与蓄电池正前方、贴合前备箱分隔边沿）加强网格 PA66 活性炭罐总成（PR −664 非 ORVR 版，含顶部蓝/绿/蓝快插接头与 DMTL 2 针插座）"
     },
     {
       "assemblyId": "pm991-evap",
-      "meshName": "tripo_part_1",
-      "nameZh": "活性炭罐防护罩盖",
+      "meshName": "Evap991__canister_shield_bracket",
+      "nameZh": "活性炭罐防石击护罩与镀锌安装支架",
       "oemNumber": "991.201.861.00",
       "petGroup": "PET 201-020 · 图位 7",
-      "applicability": "991/981 前平台共用件（右前翼子板舱内碳罐外罩）"
+      "applicability": "991.1 前备箱边缘碳罐下部 PA66 防石击托罩与后置镀锌钢斜向减重安装支架/Z 型车体挂耳（螺栓固定于前备箱后分隔板）"
     },
     {
       "assemblyId": "pm991-evap",
-      "meshName": "tripo_part_3",
-      "nameZh": "碳罐净化空气管路",
-      "oemNumber": "991.201.361.03",
-      "petGroup": "PET 201-020 · 图位 5",
-      "applicability": "991/981 前平台共用件（PR 098、−664）"
+      "meshName": "Evap991__canister_air_filter_ldp",
+      "nameZh": "活性炭罐呼吸空气滤芯与泄漏诊断泵（DMTL/LDP）",
+      "oemNumber": "991.201.501.01",
+      "relatedOems": ["992.906.243", "958.605.107.00"],
+      "petGroup": "PET 201-020 · 图位 6",
+      "applicability": "991.1 碳罐侧置柱状折褶大气呼吸滤芯（501.01）、油箱蒸发系统泄漏诊断泵（DMTL/LDP）及前置波纹呼吸管"
     },
     {
       "assemblyId": "pm991-evap",
-      "meshName": "tripo_part_4",
-      "nameZh": "燃油箱排气管路",
+      "meshName": "Evap991__tank_vent_line",
+      "nameZh": "油箱至碳罐油气排放波纹管路",
       "oemNumber": "991.201.251.00",
       "relatedOems": ["991.201.251.04"],
       "petGroup": "PET 201-020 · 图位 4",
-      "applicability": "991/981 前平台共用件（PR 098、−664）"
+      "applicability": "991.1 左舵（PR 098、−664）从油箱右前顶盖绕前备箱右后角边沿接入前备箱边缘碳罐左侧蓝口的 PA12 波纹油气回收管"
     },
     {
       "assemblyId": "pm991-evap",
-      "meshName": "tripo_part_6",
-      "nameZh": "活性炭罐滤芯",
-      "oemNumber": "991.201.501.01",
-      "petGroup": "PET 201-020 · 图位 6",
-      "applicability": "991/981 前平台共用件（碳罐呼吸过滤滤芯）"
+      "meshName": "Evap991__tunnel_purge_line",
+      "nameZh": "中通道碳罐净化空气硬管",
+      "oemNumber": "991.201.361.03",
+      "petGroup": "PET 201-020 · 图位 5",
+      "applicability": "991.1 左舵（PR 098、−664）从碳罐中间绿口出发、与供油硬管并行穿过底盘中通道通往后机舱的碳罐净化硬管与管夹"
+    },
+    {
+      "assemblyId": "pm991-evap",
+      "meshName": "Evap991__rear_purge_valve",
+      "nameZh": "后机舱碳罐电磁净化阀与支管总成",
+      "oemNumber": "991.201.355.03",
+      "relatedOems": ["991.201.355.00", "991.201.355.02"],
+      "petGroup": "PET 201-020 / 201-005",
+      "applicability": "991.1 MA1.03 发动机舱碳罐再生电磁阀（355.03 替代 355.00/02）、橡胶减振套及进气歧管真空引入支管"
     },
     {
       "assemblyId": "pm991-cooling",
@@ -421,13 +522,61 @@
     },
     {
       "assemblyId": "pm991-cooling",
-      "meshName": "Coolant_Hardlines_991",
-      "nameZh": "底盘中央通道冷却液供水/回水铝硬管",
-      "oemNumber": "991.106.525.02",
-      "relatedOems": ["991.106.527.02", "991.106.551.01"],
-      "petGroup": "PET 105-010",
-      "applicability": "991.1 贯通中通道右侧的冷却液主供/回水硬管总成",
+      "meshName": "Front_Coolant_Hoses_Manifold_991",
+      "nameZh": "前双水箱上下主冷却软管、Y 型分配总管与前排气桥管",
+      "oemNumber": "991.106.621.02",
+      "relatedOems": ["991.106.622.02", "991.106.623.02", "991.106.624.02", "991.106.512.02"],
+      "petGroup": "PET 105-000 / 105-010",
+      "applicability": "991.1 Carrera S 前左右双水箱上下主供/回水成型 EPDM 冷却软管、Henn 不锈钢卡簧快插接头、前备箱底部供/回水 Y 型汇流分配总管、水箱顶部除气排气桥管及三管固定卡箍支架（991.106.512.02）",
       "defaultSkus": ["991-coolant"]
+    },
+    {
+      "assemblyId": "pm991-cooling",
+      "meshName": "Coolant_Hardlines_991",
+      "nameZh": "底盘中央通道五管冷却液铝硬管束（主供/回水、暖风与除气管）",
+      "oemNumber": "991.106.525.02",
+      "relatedOems": ["991.106.527.02", "991.106.813.04", "991.106.767.03"],
+      "petGroup": "PET 105-010",
+      "applicability": "991.1 贯通中通道右侧的完整五管冷却硬管总成：主供/回水 Ø22mm 铝合金硬管（525.02 / 527.02）、前防火墙座舱暖风水箱供/回水双硬管（991.106.813.04，配双孔橡胶防火墙护套）、前后贯通除气排气硬管（991.106.767.03）及多管减振 P 型管夹与后置 Henn 快插接头",
+      "defaultSkus": ["991-coolant"]
+    },
+    {
+      "assemblyId": "pm991-cooling",
+      "meshName": "Rear_Coolant_Manifold_Hoses_991",
+      "nameZh": "后机舱冷却液分配总管、节温器水泵汇流座、机油冷支路与副水壶管路",
+      "oemNumber": "9A1.106.038.10",
+      "relatedOems": ["9A1.106.225.00", "991.106.833.04", "991.106.767.03", "991.106.813.04"],
+      "petGroup": "PET 105-005 / 105-010",
+      "applicability": "991.1 3.8L MA1.03 后机舱全闭环防冻液管路：中通道至发动机右侧主供/回水 EPDM 软管、后置铸铝电控节温器与水泵汇流座（9A1.106.038.10，含 6mm 放水塞与水温传感器）、横向铝质冷却液分配主管与左右缸体进水支管、真空冷却液切换截止阀（991.106.833.04）及水冷机油散热器冷却支路、以及副水壶底部主回水管、带手动翻起排气阀的顶部除气管（991.106.767.03）与溢流排水管",
+      "defaultSkus": ["991-coolant"]
+    },
+    {
+      "assemblyId": "pm991-cooling",
+      "meshName": "Coolant_Expansion_Tank_991",
+      "nameZh": "后机舱左后侧冷却液膨胀副水壶与蓝色压力盖",
+      "oemNumber": "991.106.031.02",
+      "relatedOems": ["991.106.457.01"],
+      "petGroup": "PET 105-005",
+      "applicability": "991.1 Carrera S 后机舱左后侧（紧邻机油加注口外侧、齐平嵌入后机盖左侧检修饰板圆孔）半透明冷却液膨胀壶（991.106.031.02，含底部主回水口、上部除气口与颈部溢流嘴）与银圈蓝色图标压力盖（991.106.457.01）",
+      "defaultSkus": ["991-coolant"]
+    },
+    {
+      "assemblyId": "pm991-cooling",
+      "meshName": "Engine_Bay_Twin_Fans_991",
+      "nameZh": "后机舱上部双电子散热风扇、中央进气格栅与 Carrera 3.8 铭牌护罩",
+      "oemNumber": "991.624.145.01",
+      "relatedOems": ["991.624.146.01", "991.110.271.03", "991.504.731.02"],
+      "petGroup": "PET 107-005 / 803-010",
+      "applicability": "991.1 Carrera S 打开后机盖可见的上部总成：左右双 7 叶机舱抽风电子风扇（145.01 / 146.01）与保护铁丝网罩、中央进气导风滤网与下部双进气口、以及拉丝银「Carrera | 3.8」装饰铭牌护罩"
+    },
+    {
+      "assemblyId": "pm991-cooling",
+      "meshName": "Engine_Bay_Service_Covers_991",
+      "nameZh": "后机舱左右检修饰板（含双加注口开孔、Mobil 1 铭牌与上沿密封条）",
+      "oemNumber": "991.504.733.01",
+      "relatedOems": ["991.504.734.01", "991.512.319.01"],
+      "petGroup": "PET 803-010",
+      "applicability": "991.1 Carrera S 后机舱左侧双圆孔机油/冷却液加注口饰板（733.01）、右侧含 Mobil 1 / 电子爆震控制原厂贴纸饰板（734.01）与前上缘拱形 EPDM 密封胶条"
     },
     {
       "assemblyId": "pm991-oil-cooling",
@@ -442,11 +591,11 @@
     {
       "assemblyId": "pm991-oil-cooling",
       "meshName": "Oil_AOS_and_Filler_Neck",
-      "nameZh": "油气分离器（AOS）与机油加注口",
+      "nameZh": "油气分离器（AOS）、机油加注延长管与左后机油盖",
       "oemNumber": "9A1.107.040.02",
-      "relatedOems": ["9A1.107.380.01"],
+      "relatedOems": ["991.107.019.05", "991.107.475.00", "9A1.107.380.01"],
       "petGroup": "PET 104-005",
-      "applicability": "991.1 3.8L MA1.03 曲轴箱通风油气分离器与加注管路"
+      "applicability": "991.1 3.8L MA1.03 曲轴箱通风油气分离器（AOS），配 991 专属弯折波纹机油加注延长管（991.107.019.05）自中置底座绕行至后机舱左后侧银圈黄标机油盖（991.107.475.00）"
     },
     {
       "assemblyId": "pm991-oil-cooling",
@@ -458,47 +607,829 @@
     },
     {
       "assemblyId": "pm991-brakes",
-      "meshName": "tripo_part_0",
-      "nameZh": "制动真空助力器（大力鼓）",
+      "meshName": "Brake991__vacuum_booster",
+      "nameZh": "串联真空制动助力器（大力鼓与防尘套）",
       "oemNumber": "991.355.125.28",
-      "petGroup": "PET 604-000 · 图位 4",
-      "applicability": "991/981 前平台共用左舵制动真空助力器（2012-2016 按 VIN 核对 -26/-28 后缀）"
+      "relatedOems": ["970.355.969.00", "991.355.125.26"],
+      "petGroup": "PET 604-000 · 图位 4 / 12",
+      "applicability": "991.1 左舵（PR 098）前舱防火墙黑漆冲压钢串联真空制动助力器，含后置四颗黄铜安装螺柱、五褶橡胶防尘套与 U 型叉头及前真空单向阀"
     },
     {
       "assemblyId": "pm991-brakes",
-      "meshName": "tripo_part_1",
-      "nameZh": "制动液补偿罐",
-      "oemNumber": "991.355.013.02",
-      "petGroup": "PET 604-000 · 图位 1",
-      "applicability": "991/981 前平台共用制动液储液壶（原号 -01 后继为 -02）",
-      "defaultSkus": ["991-brake-fluid"]
-    },
-    {
-      "assemblyId": "pm991-brakes",
-      "meshName": "tripo_part_2",
-      "nameZh": "制动主缸总成",
+      "meshName": "Brake991__master_cylinder",
+      "nameZh": "铸铝串联式制动主缸总成",
       "oemNumber": "991.355.130.29",
-      "petGroup": "PET 604-000 · 图位 5",
-      "applicability": "991/981 前平台共用串联式制动主缸总成",
+      "relatedOems": ["981.355.130.27", "993.355.212.00"],
+      "petGroup": "PET 604-000 · 图位 5 / 9",
+      "applicability": "991.1 铸铝加强筋串联式制动主缸总成，菱形双法兰紧固于助力器前端并配备双侧 M12×1 液压出口与橡胶供油密封套",
       "defaultSkus": ["991-brake-fluid"]
     },
     {
       "assemblyId": "pm991-brakes",
-      "meshName": "tripo_part_3",
-      "nameZh": "制动助力真空管前段",
-      "oemNumber": "991.355.577.10",
-      "relatedOems": ["991.355.577.11"],
-      "petGroup": "PET 604-015 · 图位 1",
-      "applicability": "991/981 左舵前舱制动助力真空硬管（PR 098）"
+      "meshName": "Brake991__fluid_reservoir",
+      "nameZh": "半透明制动液补偿罐与黄芯旋盖",
+      "oemNumber": "991.355.013.02",
+      "relatedOems": ["991.355.013.01", "958.355.351.00", "970.355.922.00"],
+      "petGroup": "PET 604-000 · 图位 1 / 2 / 6",
+      "applicability": "991.1 吹塑半透明乳白多腔制动液储液壶（原号 -01 后继为 -02），含滚花黑盖黄芯密封盖、液位传感器 2 针插座及侧溢流接口",
+      "defaultSkus": ["991-brake-fluid"]
     },
     {
       "assemblyId": "pm991-brakes",
-      "meshName": "tripo_part_4",
-      "nameZh": "制动助力密封套与防尘附件",
-      "oemNumber": "991.355.901.01",
-      "relatedOems": ["970.355.969.00"],
-      "petGroup": "PET 604-000",
-      "applicability": "991/981 制动助力器/补偿罐密封套与防尘罩（970.355.969.00）"
+      "meshName": "Brake991__psm_abs_hydraulic_unit",
+      "nameZh": "博世 PSM/ABS 液压控制单元与回油泵总成",
+      "oemNumber": "991.355.955.01",
+      "relatedOems": ["991.355.955.02", "991.618.211.01"],
+      "petGroup": "PET 604-010 · 图位 1",
+      "applicability": "991.1 左舵前舱博世 9.0 PSM/ABS 精加工铝合金液压阀块、圆柱电控回油泵、ECU 线束模块及主缸至 ABS 双主供油硬管"
+    },
+    {
+      "assemblyId": "pm991-brakes",
+      "meshName": "Brake991__vacuum_line_front",
+      "nameZh": "制动助力真空管前段与单向阀",
+      "oemNumber": "991.355.577.10",
+      "relatedOems": ["991.355.577.11", "9A1.110.090.07"],
+      "petGroup": "PET 604-015 · 图位 1",
+      "applicability": "991.1 左舵（PR 098）从制动助力器前单向阀出发、经前备箱左侧边沿与底盘中通道通往后机舱制动真空泵的 PA12 真空硬管前段"
+    },
+    {
+      "assemblyId": "pm991-brakes",
+      "meshName": "Brake991__hydraulic_hardlines",
+      "nameZh": "四轮液压制动金属硬管组（FL / FR / RL / RR）",
+      "oemNumber": "991.355.171.00",
+      "relatedOems": ["991.355.172.00", "991.355.175.00", "991.355.176.00"],
+      "petGroup": "PET 604-010 · 图位 8–12",
+      "applicability": "991.1 从 PSM/ABS 液压阀块分别通往左前、右前轮罩及经中通道通往后轴的四路防锈涂层钢制液压制动硬管与黄铜接头",
+      "defaultSkus": ["991-brake-fluid", "991-front-brake-pads", "991-rear-brake-pads"]
+    },
+    {
+      "assemblyId": "pm991-brakes",
+      "meshName": "Brake991__front_rotors_340",
+      "nameZh": "前轴 340×34 mm 交叉打孔方向通风铸铁刹车盘（左 / 右）",
+      "oemNumber": "991.351.403.01",
+      "relatedOems": ["991.351.404.01", "991.351.403.00", "991.351.404.00"],
+      "petGroup": "PET 601-000 · 图位 1",
+      "applicability": "991.1 Carrera S 标准铸铁制动（非 PCCB）：左前 991.351.403.01 / 右前 991.351.404.01，Ø340×34mm（总高 68mm），16 组 32 道定向弯曲分割风道、16 拱背面进风槽、16×(4+3)=112 个交叉散热孔、Geomet 哑光灰防腐盘帽与 5×130 螺栓孔",
+      "defaultSkus": ["991-front-brake-pads"]
+    },
+    {
+      "assemblyId": "pm991-brakes",
+      "meshName": "Brake991__rear_rotors_330",
+      "nameZh": "后轴 330×28 mm 盘中鼓电子手刹打孔通风刹车盘（左 / 右）",
+      "oemNumber": "991.352.403.01",
+      "relatedOems": ["991.352.404.01", "991.352.403.00", "991.352.404.00"],
+      "petGroup": "PET 602-000 · 图位 1",
+      "applicability": "991.1 Carrera S 标准铸铁制动（非 PCCB）：左后 991.352.403.01 / 右后 991.352.404.01，Ø330×28mm（总高 68mm），集成 Ø200mm 深腔盘中鼓 EPB 电子驻车鼓、30×3=90 个交叉通风孔、Geomet 哑光灰涂层与 5×130 螺栓孔",
+      "defaultSkus": ["991-rear-brake-pads"]
+    },
+    {
+      "assemblyId": "pm991-brakes",
+      "meshName": "Brake991__front_calipers_6pot",
+      "nameZh": "前轴红色六活塞 Brembo 一体式固定卡钳、刹车片与弹簧片（左 / 右）",
+      "oemNumber": "991.351.423.15",
+      "relatedOems": ["991.351.424.15", "991.351.949.02", "991.351.959.01"],
+      "petGroup": "PET 601-005 · 图位 1 / 5",
+      "applicability": "991.1 Carrera S 专属卫红亮漆 Brembo 径向固定六活塞铝制一体式前卡钳（左 423.15 / 右 424.15，后置 3 点/9 点位安装），含白色 PORSCHE 字标、顶部三视窗双加强桥、内置刹车片（949.02）、铜色 X 形压簧、双排气嘴与外置红色过油钢管",
+      "defaultSkus": ["991-front-brake-pads", "991-brake-fluid"]
+    },
+    {
+      "assemblyId": "pm991-brakes",
+      "meshName": "Brake991__rear_calipers_4pot",
+      "nameZh": "后轴红色四活塞 Brembo 一体式固定卡钳与刹车片（左 / 右）",
+      "oemNumber": "991.352.423.14",
+      "relatedOems": ["991.352.424.14", "991.352.949.02", "991.352.959.01"],
+      "petGroup": "PET 602-005 · 图位 1 / 5",
+      "applicability": "991.1 Carrera S 专属卫红亮漆 Brembo 径向固定四活塞铝制一体式后卡钳（左 423.14 / 右 424.14，前置 9 点/3 点位安装），含白色 PORSCHE 字标、顶部三视窗、对称径向安装耳、三叶进油口、内置刹车片（949.02）与外置红色过油管",
+      "defaultSkus": ["991-rear-brake-pads", "991-brake-fluid"]
+    },
+    {
+      "assemblyId": "pm991-brakes",
+      "meshName": "Brake991__splash_shields_epb",
+      "nameZh": "前后冲压铝刹车挡泥护板、后盘中鼓 EPB 驻车蹄片与电动执行器",
+      "oemNumber": "991.352.097.01",
+      "relatedOems": ["991.352.098.01", "991.351.801.02", "991.351.802.02", "991.352.801.01", "991.352.802.01", "991.352.993.00"],
+      "petGroup": "PET 601-000 / 602-000 / 603-000",
+      "applicability": "991.1 轮端防护与驻车总成：前冲压铝异形防尘挡板（351.801/802.02）、后 C 形铝防尘挡板（352.801/802.01）、后盘中鼓蓝色钢背驻车制动蹄片与星轮调节器（352.993.00）及 AlSi7Mg 铸铝头电子手刹执行电机（352.097/098.01）"
+    },
+    {
+      "assemblyId": "pm991-brakes",
+      "meshName": "Brake991__flex_hoses_sensors",
+      "nameZh": "四轮橡胶制动油管、后副车架分支硬管与刹车片磨损报警线束",
+      "oemNumber": "991.355.631.02",
+      "relatedOems": ["991.355.632.02", "991.355.635.01", "991.355.177.00", "991.355.178.00", "991.609.163.00", "991.609.165.00"],
+      "petGroup": "PET 604-010 / 601-005 / 602-005",
+      "applicability": "991.1 衔接底盘制动硬管与四轮卡钳的轮端液压柔性编织油管（前左 631.02 / 前右 632.02 / 后双侧 635.01）、后桥三通分支硬管（177/178.00）、压接支架与前后刹车片磨损报警传感器线束（991.609.163/165.00）",
+      "defaultSkus": ["991-brake-fluid", "991-front-brake-pads", "991-rear-brake-pads"]
+    },
+    {
+      "assemblyId": "pm991-electrical",
+      "meshName": "Battery991__agm_12v_80ah",
+      "nameZh": "12V 80Ah AGM 启停蓄电池总成（Banner / 原厂 DIN H7）",
+      "oemNumber": "999.611.080.10",
+      "relatedOems": ["999.611.080.20", "999.611.095.12"],
+      "petGroup": "PET 901-010 · 图位 1",
+      "applicability": "991.1 Carrera S 前备箱集雨槽中央横置 12V 80Ah 800A(EN) 密封 AGM 蓄电池（带 B13 底部固定边、主驾侧正极/副驾侧负极极柱与原厂 Porsche/Banner 顶面参数标牌；更换后须诊断仪登记）",
+      "defaultSkus": ["991-battery"]
+    },
+    {
+      "assemblyId": "pm991-electrical",
+      "meshName": "Battery991__tray_crossbar_clamp",
+      "nameZh": "蓄电池冲压钢托盘、前部横向支撑梁与跨顶紧固压条",
+      "oemNumber": "991.504.151.10",
+      "relatedOems": ["991.504.251.10", "991.504.233.02", "991.611.212.00"],
+      "petGroup": "PET 801-005 / 901-010",
+      "applicability": "991.1 前舱三凹槽黑漆冲压钢蓄电池托盘（991.504.151.10）、油箱上方全宽横向钢支撑梁（991.504.233.02）与带安全警示贴纸的跨顶中央冲压钢锁紧拱形压条（991.611.212.00）"
+    },
+    {
+      "assemblyId": "pm991-electrical",
+      "meshName": "Battery991__cables_power_dist",
+      "nameZh": "蓄电池正极 B+ 翻盖/高压配电盒、负极 IBS 传感搭铁线束与排气管",
+      "oemNumber": "991.611.013.02",
+      "relatedOems": ["991.610.301.03", "991.611.016.00", "991.611.014.01", "991.611.335.00"],
+      "petGroup": "PET 901-010 / 902-005",
+      "applicability": "991.1 左舵原厂电瓶电气连接总成：主驾侧（+X）黑色铰链正极防触电翻盖、B+ 高电流主保险配电盒（991.610.301.03）与红色 B+ 主起动供电缆；副驾侧（-X）金属卡箍、IBS 智能蓄电池传感器、前防火墙 M8 搭铁线束（991.611.014.01）、AGM 侧置 90° 排气引流管与空滤盒侧辅助继电器盒"
+    },
+    {
+      "assemblyId": "pm991-electrical",
+      "meshName": "Cowl991__cabin_prefilter_box",
+      "nameZh": "前舱副驾侧空调新风进气罩与外置颗粒粗滤芯",
+      "oemNumber": "991.572.371.00",
+      "relatedOems": ["991.572.272.01", "991.572.072.01"],
+      "petGroup": "PET 813-000 · 图位 14",
+      "applicability": "991.1 左舵副驾侧（-X）集雨槽不对称三阶加强筋新风进气导流壳体（991.572.272.01，含黄色定位卡扣与后防火墙鼓风机法兰）及前端可见白色折褶外置空调颗粒粗滤芯（991.572.371.00）",
+      "defaultSkus": ["991-cabin-prefilter"]
+    },
+    {
+      "assemblyId": "pm991-electrical",
+      "meshName": "Cowl991__ac_valve_lines",
+      "nameZh": "前防火墙空调热力膨胀阀、EPDM 密封套、双铝冷媒硬管与暖风双口接头",
+      "oemNumber": "991.573.921.00",
+      "relatedOems": ["991.573.091.04", "991.573.093.04", "991.572.731.01"],
+      "petGroup": "PET 813-020 / 813-010",
+      "applicability": "991.1 蓄电池后方前防火墙中央 CNC 铝合金空调膨胀阀块（991.573.921.00）、椭圆 EPDM 隔热防尘套、通往右侧冷凝器的高/低压双弯曲铝制空调冷媒硬管（含充注检修口帽）与下方双孔暖风水箱防火墙快插接头座"
+    },
+    {
+      "assemblyId": "pm991-electrical",
+      "meshName": "Cowl991__wiper_motor_linkage",
+      "nameZh": "前风挡雨刮驱动电机与压铸铝三角桁架连杆总成（左舵）",
+      "oemNumber": "991.628.035.10",
+      "relatedOems": ["991.628.035.04", "991.628.035.06", "991.628.121.01", "991.628.901.00"],
+      "petGroup": "PET 904-000 · 图位 1",
+      "applicability": "991.1 左舵前集雨槽横梁内博世 12V 柱状雨刮电机、压铸铝轻量化三角桁架支架、双钢制球头推杆连杆及对齐前围双主轴孔的花键雨刮转轴总成",
+      "defaultSkus": ["991-wiper-blades"]
+    },
+    {
+      "assemblyId": "pm991-electrical",
+      "meshName": "Cowl991__washer_tank_filler",
+      "nameZh": "前风挡玻璃清洗液储液壶、波纹加注管、蓝色翻盖与清洗水泵",
+      "oemNumber": "991.528.705.90",
+      "relatedOems": ["991.528.701.02", "991.528.403.00", "991.528.413.00", "997.628.182.00"],
+      "petGroup": "PET 904-015 · 图位 1/4/5",
+      "applicability": "991.1 左舵主驾侧（+X）左前翼子板后腔吹塑半透明乳白玻璃水储液壶（991.528.705.90）、波纹软管加注颈（991.528.403.00）、标志性保时捷亮蓝色铰链加注盖（991.528.413.00）、12V 离心清洗水泵（997.628.182.00）及液位传感器"
+    },
+    {
+      "assemblyId": "pm991-int-console",
+      "meshName": "Shared991__pdk_shifter",
+      "nameZh": "PDK 选挡杆及换挡护盖板（981↔991.1 通用）",
+      "oemNumber": "9G1.426.069.20DLD",
+      "relatedOems": ["991.553.245.01DRZ", "9G1.426.069.06DLC"],
+      "petGroup": "PET 701-001 · 图位 4 / 809-020 · 图位 23",
+      "applicability": "981↔991.1 通用件（PR 250 PDK；BR/970 黑铂真皮选挡杆 + 电镀银/黑换挡护盖板 991.553.245.01DRZ；车型字标为 991 专属待补）"
+    },
+    {
+      "assemblyId": "pm991-int-console",
+      "meshName": "Shared991__pcm31_headunit",
+      "nameZh": "PCM 3.1 显示及操作单元与左右旋钮（981↔991.1 通用）",
+      "oemNumber": "991.642.974.00DML",
+      "relatedOems": ["970.642.929.01", "970.642.930.01", "991.642.974.10DML"],
+      "petGroup": "PET 911-000 · 图位 1/2",
+      "applicability": "981↔991.1 通用件（PR 665 PCM 3.1 + 672 导航，中规 PR 075 主机 991.642.974.*DML，配左/右滚花旋钮 970.642.929.01 / 930.01）"
+    },
+    {
+      "assemblyId": "pm991-int-console",
+      "meshName": "Shared991__climate_panel",
+      "nameZh": "双区自动空调操作面板（981↔991.1 通用 · PR 573）",
+      "oemNumber": "991.653.201.15DML",
+      "relatedOems": ["991.653.203.15DML", "991.653.205.15DML"],
+      "petGroup": "PET 903-005 · 图位 6",
+      "applicability": "981↔991.1 通用件（PR 573 双区自动空调，无座椅加热 201 / 含加热 203 / 含通风加热 205，DML 暗黑高光铬）"
+    },
+    {
+      "assemblyId": "pm991-int-console",
+      "meshName": "Shared991__console_switches",
+      "nameZh": "中控台多功能开关组与双闪/中控锁开关（981↔991.1 通用）",
+      "oemNumber": "991.613.961.01DML",
+      "relatedOems": ["991.613.330.01A05"],
+      "petGroup": "PET 903-005 · 图位 2/13",
+      "applicability": "981↔991.1 通用件（含 SPORT / SPORT PLUS / PASM / PSM OFF / 尾翼 / 启停按键条及中控双闪锁闭开关 991.613.330.01A05）"
+    },
+    {
+      "assemblyId": "pm991-int-console",
+      "meshName": "Shared991__console_body_armrest",
+      "nameZh": "中控台支架、装饰框、真皮侧饰板、扶手盖与脚部出风口（981↔991.1 通用）",
+      "oemNumber": "991.553.111.01PT7",
+      "relatedOems": ["991.553.261.00V08", "991.553.131.01", "991.553.132.01", "991.553.231.00", "991.553.151.02", "991.553.152.05", "970.652.105.00", "997.652.104.00"],
+      "petGroup": "PET 809-020 · 图位 1/8/15/26/29 · 903-005 · 4/5",
+      "applicability": "981↔991.1 通用件（BR/970 双色真皮侧饰板与扶手外盖、电镀银装饰框、脚部出风口盖板及副驾脚坑 12V 插座；不含 991 专属中控后延长件）"
+    },
+    {
+      "assemblyId": "pm991-int-console",
+      "meshName": "Shared991__smoker_ashtray",
+      "nameZh": "吸烟者套装烟灰缸与点烟器总成（981↔991.1 通用 · PR 583）",
+      "oemNumber": "991.553.141.02DML",
+      "relatedOems": ["991.553.341.011E0", "970.652.101.00A05", "7PP.919.341"],
+      "petGroup": "PET 809-020 · 图位 9/10 · 903-005 · 14/15",
+      "applicability": "981↔991.1 通用件（目标车选装 PR 583 吸烟者套装：暗黑高光铬带盖烟灰缸、内芯 341.011E0、点烟器 970.652.101.00A05 与照明张紧套 7PP.919.341）"
+    },
+    {
+      "assemblyId": "pm991-int-console",
+      "meshName": "Shared991__dash_trim_cupholder",
+      "nameZh": "仪表板横向装饰条四件套（含双杯座饮料架 · 981↔991.1 通用）",
+      "oemNumber": "991.552.194.01V08",
+      "relatedOems": ["991.552.381.02V08", "991.552.383.01V08", "991.552.388.00V08"],
+      "petGroup": "PET 809-005 · 图位 1/2/6/7",
+      "applicability": "981↔991.1 通用件（左舵 PR 098 电镀银 V08 四件套：驾驶侧外带照明 381.02、驾驶侧内 383.01、双杯座 194.01、副驾饰条 388.00）"
+    },
+    {
+      "assemblyId": "pm991-int-console",
+      "meshName": "Shared991__dash_lower_glovebox",
+      "nameZh": "仪表台下部真皮饰板、手套箱总成、端部挡板与保险丝盒盖（981↔991.1 通用）",
+      "oemNumber": "991.552.204.05",
+      "relatedOems": ["991.552.201.05", "996.552.915.01", "991.552.414.00", "991.552.405.00", "991.552.406.00", "991.555.101.01", "991.555.102.01", "991.555.621.01", "991.555.622.01", "991.653.243.00"],
+      "petGroup": "PET 809-010 · 图位 1/8/9/16/22 · 807-010 · 3/6",
+      "applicability": "981↔991.1 通用件（BR/970 铂金灰真皮手套箱与驾驶侧下饰板、锁芯 996.552.915.01、副驾下遮板 414.00、端部挡板与左右保险丝盒饰板/盖板；下方含车内活性炭空调滤芯）",
+      "defaultSkus": ["991-cabin-filter"]
+    },
+    {
+      "assemblyId": "pm991-int-console",
+      "meshName": "Shared991__driver_controls_column",
+      "nameZh": "转向柱护罩、组合拨杆开关、大灯旋钮、点火开关与电子手刹（981↔991.1 通用）",
+      "oemNumber": "991.613.043.001E0",
+      "relatedOems": ["991.552.473.001E0", "991.552.475.001E0", "970.613.533.06DML", "7PP.905.865.F", "970.618.959.00", "991.613.251.001E0"],
+      "petGroup": "PET 903-010 · 图位 1/4/7 · 903-005 · 1/9 · 901-004 · 11/12",
+      "applicability": "981↔991.1 通用件（左舵三拨杆组合开关、转向柱上下护罩、大灯旋钮 970.613.533.06DML、点火开关 7PP.905.865.F 与电子驻车开关 991.613.251.001E0；PR 840 运动方向盘本体为 991 专属待建模）"
+    },
+    {
+      "assemblyId": "pm991-int-console",
+      "meshName": "Shared991__pedals_pdk",
+      "nameZh": "PDK 油门踏板、制动踏板总成与左脚歇脚踏板盖板（981↔991.1 通用）",
+      "oemNumber": "970.423.021.01",
+      "relatedOems": ["991.423.041.21", "997.423.912.00", "991.551.611.011E0"],
+      "petGroup": "PET 702-000 · 图位 3/5 · 702-010 · 图位 1 · 807-010 · 图位 2",
+      "applicability": "981↔991.1 通用件（左舵 PR 098 + PDK PR 250：电子油门踏板 970.423.021.01、制动踏板 991.423.041.21、踏板橡胶盖 997.423.912.00 与歇脚板 991.551.611.011E0）"
+    },
+    {
+      "assemblyId": "pm991-int-console",
+      "meshName": "Shared991__interior_mirror",
+      "nameZh": "自动防眩目车内后视镜与镜座左右护盖板（981↔991.1 通用）",
+      "oemNumber": "991.731.511.001E0",
+      "relatedOems": ["991.731.811.011E0", "991.731.812.011E0"],
+      "petGroup": "PET 809-050 · 图位 1/2/3",
+      "applicability": "981↔991.1 通用件（PR 276 自动防眩目车内后视镜黑色 1E0 及左右镜座护盖板 811.01 / 812.01）"
+    },
+    {
+      "assemblyId": "pm991-int-doors",
+      "meshName": "Shared991__door_panel_left",
+      "nameZh": "左侧真皮车门饰板、门拉手、内开手柄与 PR 682 柏林之声装饰框（981↔991.1 通用）",
+      "oemNumber": "991.555.903.05",
+      "relatedOems": ["991.555.533.00", "991.555.521.00V08", "970.555.523.011E0", "991.555.721.00", "991.555.683.00", "991.555.581.00", "1K0.947.419.A"],
+      "petGroup": "PET 808-010 · 图位 1/3/4/6/9/10/11/15",
+      "applicability": "981↔991.1 通用件（BR/970 黑铂双色真皮门板、真皮门拉手、电镀银内开手柄、气囊盖板、门前护盖、PR 682 Burmester 银色扬声器饰框 991.555.581.00 与门下反光器）"
+    },
+    {
+      "assemblyId": "pm991-int-doors",
+      "meshName": "Shared991__door_switches_left",
+      "nameZh": "驾驶侧车窗及电动折叠后视镜主控开关（981↔991.1 通用 · PR 748）",
+      "oemNumber": "991.613.155.00",
+      "relatedOems": ["991.613.155.02DML"],
+      "petGroup": "PET 903-005 · 图位 11",
+      "applicability": "981↔991.1 通用件（左舵主驾双门车窗 + PR 748 电动折叠外后视镜控制开关总成；按 VIN 核对修订后缀）"
+    },
+    {
+      "assemblyId": "pm991-int-doors",
+      "meshName": "Shared991__door_panel_right",
+      "nameZh": "右侧真皮车门饰板、门拉手、内开手柄与 PR 682 柏林之声装饰框（981↔991.1 通用）",
+      "oemNumber": "991.555.904.05",
+      "relatedOems": ["991.555.534.00", "991.555.522.00V08", "970.555.524.001E0", "991.555.722.00", "991.555.684.00", "991.555.582.00", "1K0.947.419.A"],
+      "petGroup": "PET 808-010 · 图位 1/3/4/6/9/10/11/15",
+      "applicability": "981↔991.1 通用件（BR/970 黑铂双色真皮门板、真皮门拉手、电镀银内开手柄、气囊盖板、门前护盖、PR 682 Burmester 银色扬声器饰框 991.555.582.00 与门下反光器）"
+    },
+    {
+      "assemblyId": "pm991-int-doors",
+      "meshName": "Shared991__door_switches_right",
+      "nameZh": "副驾驶侧车窗升降开关（981↔991.1 通用）",
+      "oemNumber": "7PP.959.855.B",
+      "petGroup": "PET 903-005 · 图位 12",
+      "applicability": "981↔991.1 通用件（副驾驶侧单联车窗升降开关）"
+    },
+    {
+      "assemblyId": "pm991-int-doors",
+      "meshName": "Shared991__door_hinges_hardware",
+      "nameZh": "左右车门上下铰链、车门限位器与车门锁扣（981↔991.1 通用）",
+      "oemNumber": "991.531.319.00",
+      "relatedOems": ["991.531.320.00", "991.537.151.00", "3C0.837.767.A"],
+      "petGroup": "PET 804-000 · 图位 2/4/10",
+      "applicability": "981↔991.1 通用件（左右车门上下铰链 319.00/320.00、车门限位器 991.537.151.00 与 B 柱锁扣 3C0.837.767.A；门内密封条与侧窗压条为 991 Coupe 专属）"
+    },
+    {
+      "assemblyId": "pm991-int-seats",
+      "meshName": "Shared991__front_seat_left",
+      "nameZh": "左前双色真皮运动座椅靠背、座垫与底座框架（981↔991.1 通用）",
+      "oemNumber": "991.521.141.12",
+      "relatedOems": ["991.521.151.00", "991.521.623.00"],
+      "petGroup": "PET 817-000 / 817-010",
+      "applicability": "981↔991.1 通用前排座椅主体骨架与真皮包覆（BR/970 铂金灰真皮；具体电动调节/记忆套件及 911 前翻拉手按 VIN 核对后缀）"
+    },
+    {
+      "assemblyId": "pm991-int-seats",
+      "meshName": "Shared991__front_seat_right",
+      "nameZh": "右前双色真皮运动座椅靠背、座垫与底座框架（981↔991.1 通用）",
+      "oemNumber": "991.521.141.12",
+      "relatedOems": ["991.521.151.00", "991.521.623.00"],
+      "petGroup": "PET 817-000 / 817-010",
+      "applicability": "981↔991.1 通用前排座椅主体骨架与真皮包覆（BR/970 铂金灰真皮；2+2 后排座椅为 991 Coupe 专属待建模）"
+    },
+    {
+      "assemblyId": "pm991-int-seats",
+      "meshName": "Shared991__seatbelt_buckles_front",
+      "nameZh": "前排左右安全带锁扣与下固定点盖罩（981↔991.1 通用）",
+      "oemNumber": "991.803.183.00",
+      "relatedOems": ["991.803.184.06", "991.803.295.00"],
+      "petGroup": "PET 812-000 · 图位 2/8",
+      "applicability": "981↔991.1 通用件（前排左 183.00 / 右 184.06 安全带锁扣及下锚点盖罩 295.00；前排 Coupe B 柱卷收器及后排安全带为 991 专属）"
+    },
+    {
+      "assemblyId": "pm991-int-frunk",
+      "meshName": "Shared991__frunk_upper_cover",
+      "nameZh": "前备箱上护盖板 / 蓄电池盖板（981↔991.1 通用）",
+      "oemNumber": "991.555.367.041E0",
+      "relatedOems": ["991.555.367.061E0"],
+      "petGroup": "PET 807-000 · 图位 2",
+      "applicability": "981↔991.1 前平台通用件（左舵 PR 098，内覆 12V AGM 蓄电池与空调外置颗粒粗滤）",
+      "defaultSkus": ["991-battery", "991-cabin-prefilter"]
+    },
+    {
+      "assemblyId": "pm991-int-frunk",
+      "meshName": "Shared991__cowl_plenum_cover",
+      "nameZh": "前风窗框板护盖 / 集雨槽饰板（981↔991.1 通用）",
+      "oemNumber": "991.555.563.041E0",
+      "relatedOems": ["991.555.563.061E0"],
+      "petGroup": "PET 807-000 · 图位 23",
+      "applicability": "981↔991.1 前平台通用件（左舵 PR 098 前风挡下沿集雨饰板）",
+      "defaultSkus": ["991-cabin-prefilter"]
+    },
+    {
+      "assemblyId": "pm991-int-frunk",
+      "meshName": "Shared991__frunk_fender_cover_left",
+      "nameZh": "前备箱左翼子板舱内护盖（981↔991.1 通用）",
+      "oemNumber": "991.555.465.031E0",
+      "petGroup": "PET 807-000 · 图位 4",
+      "applicability": "981↔991.1 前平台通用件（前备箱左侧翼子板边缘盖板，1E0 黑色）"
+    },
+    {
+      "assemblyId": "pm991-int-frunk",
+      "meshName": "Shared991__frunk_fender_cover_right",
+      "nameZh": "前备箱右翼子板舱内护盖（981↔991.1 通用）",
+      "oemNumber": "991.555.466.031E0",
+      "petGroup": "PET 807-000 · 图位 4",
+      "applicability": "981↔991.1 前平台通用件（前备箱右侧翼子板边缘盖板，1E0 黑色）"
+    },
+    {
+      "assemblyId": "pm991-int-frunk",
+      "meshName": "Shared991__compressor_cover_bracket",
+      "nameZh": "补胎充气泵罩盖与固定支架（981↔991.1 通用）",
+      "oemNumber": "991.555.765.021E0",
+      "relatedOems": ["991.555.575.031E0"],
+      "petGroup": "PET 807-000 · 图位 18/21",
+      "applicability": "981↔991.1 前平台通用件（前备箱补胎打气泵支架 575.03 与护盖 765.02，1E0 黑色）"
+    },
+    {
+      "assemblyId": "pm991-int-frunk",
+      "meshName": "Shared991__sealant_cover",
+      "nameZh": "补胎液护盖与工具包护盖（981↔991.1 通用）",
+      "oemNumber": "991.551.422.001E0",
+      "relatedOems": ["991.551.421.051E0", "991.632.137.00", "991.551.801.00", "991.551.802.00", "997.551.741.00"],
+      "petGroup": "PET 807-000 · 图位 11/12/13/22",
+      "applicability": "981↔991.1 前平台通用件（含补胎胶盖、工具包盖、三角牌座、急救带与 PR 630 前备箱 LED 照明灯 991.632.137.00）"
+    },
+    {
+      "assemblyId": "pm991-int-frunk",
+      "meshName": "Shared991__frunk_lock_trim",
+      "nameZh": "前备箱锁挡板与应急开启拉手（981↔991.1 通用）",
+      "oemNumber": "991.555.411.001E0",
+      "relatedOems": ["991.551.828.00", "991.551.424.001E0", "997.504.087.00"],
+      "petGroup": "PET 807-000 · 图位 8/17/19/20",
+      "applicability": "981↔991.1 前平台通用件（前备箱锁扣饰板与应急开启拉手，与 991 专属 145L 地毯槽配合）"
+    },
+    {
+      "assemblyId": "pm991-int-dash-upper",
+      "meshName": "Dash991__upper_dash_leather",
+      "nameZh": "991.1 仪表板上部黑色真皮总成（BR/970 · 左舵 098）",
+      "oemNumber": "991.552.101.22A11",
+      "petGroup": "PET 809-000 · 图位 1",
+      "applicability": "991.1 Carrera S 专属真皮上仪表台（BR/970 黑色真皮配浅色双缝线，预留 PR 640 Sport Chrono 计时器与 5 圆表拱口）"
+    },
+    {
+      "assemblyId": "pm991-int-dash-upper",
+      "meshName": "Dash991__instrument_hood_bezel",
+      "nameZh": "五圆组合仪表真皮遮光罩与仪表盒挡板",
+      "oemNumber": "991.552.021.00A11",
+      "relatedOems": ["991.552.525.015Q0", "991.552.345.001E0"],
+      "petGroup": "PET 809-005 · 图位 3/21/22",
+      "applicability": "991.1 经典宽弧五圆表真皮遮光眉罩、哑光黑仪表盒内框与上部散风栅"
+    },
+    {
+      "assemblyId": "pm991-int-dash-upper",
+      "meshName": "Dash991__cluster_5dial_s",
+      "nameZh": "991.1 Carrera S 五圆组合仪表（银色转速表底 + 4.6 英寸彩屏）",
+      "oemNumber": "991.641.154.08A05",
+      "relatedOems": ["991.641.911.00"],
+      "petGroup": "PET 906-000 · 图位 1",
+      "applicability": "991.1 Carrera S 专属五连圆仪表（左至右：机油温/压、330 km/h 时速表、S 版拉丝银中央转速表含 PDK 挡显、4.6 英寸多功能 TFT 彩屏、水温/油量表）"
+    },
+    {
+      "assemblyId": "pm991-int-dash-upper",
+      "meshName": "Dash991__sport_chrono_clock",
+      "nameZh": "PR 640 Sport Chrono 计时秒表与仪表台中央拱罩",
+      "oemNumber": "991.641.301.01DAP",
+      "relatedOems": ["991.552.397.025Q0"],
+      "petGroup": "PET 906-000 · 图位 5 / 809-005 · 图位 13",
+      "applicability": "991.1 选装 PR 640 Sport Chrono 组件中置石英/数字计时秒表（黑色表盘白刻度红指针 + 哑光黑/银圈表罩）"
+    },
+    {
+      "assemblyId": "pm991-int-dash-upper",
+      "meshName": "Dash991__center_speaker_defrost",
+      "nameZh": "中置 Sport Chrono 底座托盘与前风挡除霜出风格栅",
+      "oemNumber": "991.552.159.015Q0",
+      "relatedOems": ["991.552.153.015Q0"],
+      "petGroup": "PET 809-005 · 图位 14/18",
+      "applicability": "991.1 上仪表台中央双侧百叶除霜格栅与前风挡沿边除霜风口（柏林之声中置与左右 AMT 高音喇叭罩已独立精修建模）"
+    },
+    {
+      "assemblyId": "pm991-int-dash-upper",
+      "meshName": "Dash991__burmester_center",
+      "nameZh": "PR 682 柏林之声仪表台中央全频喇叭罩（独立精修）",
+      "oemNumber": "991.552.151.015Q0",
+      "relatedOems": ["7PP.035.828.E"],
+      "petGroup": "PET 809-005 · 图位 14 / 911-005",
+      "applicability": "991.1 PR 682 Burmester 高端环绕音响仪表台中央中置扬声器罩（7 视角精修 3D 倒角拉丝铝外框、微孔蜂窝金属网面与镀铬 Burmester 铭牌条）"
+    },
+    {
+      "assemblyId": "pm991-int-dash-upper",
+      "meshName": "Dash991__burmester_tweeter_left",
+      "nameZh": "PR 682 柏林之声左前仪表台 AMT 带式高音喇叭罩（独立精修）",
+      "oemNumber": "991.552.375.005Q0",
+      "relatedOems": ["7PP.035.399.B"],
+      "petGroup": "PET 809-005 · 图位 18 / 911-005",
+      "applicability": "991.1 PR 682 Burmester 驾驶侧前风挡角部 AMT 折叠带式高音扬声器拉丝铝网罩与镀铬标条"
+    },
+    {
+      "assemblyId": "pm991-int-dash-upper",
+      "meshName": "Dash991__burmester_tweeter_right",
+      "nameZh": "PR 682 柏林之声右前仪表台 AMT 带式高音喇叭罩（独立精修）",
+      "oemNumber": "991.552.376.005Q0",
+      "relatedOems": ["7PP.035.399.B"],
+      "petGroup": "PET 809-005 · 图位 18 / 911-005",
+      "applicability": "991.1 PR 682 Burmester 副驾侧前风挡角部 AMT 折叠带式高音扬声器拉丝铝网罩与镀铬标条"
+    },
+    {
+      "assemblyId": "pm991-int-dash-upper",
+      "meshName": "Dash991__air_vents_set",
+      "nameZh": "991.1 中央横向双出风口与左右侧空调出风口总成",
+      "oemNumber": "991.552.141.021E0",
+      "relatedOems": ["991.552.142.021E0", "991.552.131.051E0", "991.552.132.051E0"],
+      "petGroup": "PET 809-005 · 图位 16/17",
+      "applicability": "991.1 专属横向矩形空调出风口（PCM 3.1 上方中央双出风口 + 左右仪表台端头出风口，电镀银拨片与镶边）"
+    },
+    {
+      "assemblyId": "pm991-int-dash-upper",
+      "meshName": "Dash991__cupholder_retractable",
+      "nameZh": "副驾手套箱上方弹出式双杯架总成与镀锌银饰条翻盖（991.1 精修）",
+      "oemNumber": "991.552.194.01V08",
+      "relatedOems": ["991.552.194.05V08", "991.552.194.02", "991.552.383.00V08"],
+      "petGroup": "PET 809-005 / 809-010 · 图位 12/13",
+      "applicability": "991.1 副驾手套箱上方隐藏弹出式双饮料杯架（收起闭合态：V08 镀锌银齐平装饰盖板无缝衔接 PCM 与右侧银色饰条，后方隐藏双杯架壳体与折叠机构）"
+    },
+    {
+      "assemblyId": "pm991-int-dash-upper",
+      "meshName": "Dash991__console_rear_ext_badge",
+      "nameZh": "991.1 中控台后延长段（对接 2+2）与 911 Carrera S 镀铬字标",
+      "oemNumber": "991.553.251.006L0",
+      "relatedOems": ["991.553.255.01V08"],
+      "petGroup": "PET 809-020 · 图位 18/25",
+      "applicability": "991.1 2+2 座舱专属中控台后延储物槽及仪表台副驾侧 911 Carrera S 镀铬标牌"
+    },
+    {
+      "assemblyId": "pm991-int-rear-cabin",
+      "meshName": "Rear991__seat_cushions_2plus2",
+      "nameZh": "2+2 后排左/右桶形真皮座垫（BR/970 铂金灰真皮）",
+      "oemNumber": "991.522.111.029B0",
+      "relatedOems": ["991.522.112.029B0"],
+      "petGroup": "PET 817-050 · 图位 2",
+      "applicability": "991.1 Coupe 2+2 专属后排左/右桶形座垫（BR/970 铂金灰真皮包覆，含 ISOFIX 儿童座椅锚点盖）"
+    },
+    {
+      "assemblyId": "pm991-int-rear-cabin",
+      "meshName": "Rear991__seat_backrests_2plus2",
+      "nameZh": "2+2 后排左/右可折叠真皮靠背与中央软包分隔台",
+      "oemNumber": "991.522.101.029B0",
+      "relatedOems": ["991.522.102.029B0"],
+      "petGroup": "PET 817-050 · 图位 1",
+      "applicability": "991.1 Coupe 2+2 专属独立折叠后排靠背（BR/970 铂金灰真皮 + 折叠拉环扣 + 背面深色植绒行李底板）"
+    },
+    {
+      "assemblyId": "pm991-int-rear-cabin",
+      "meshName": "Rear991__rear_parcel_shelf",
+      "nameZh": "后窗台板 / 后置行李台地毯与安全锚扣",
+      "oemNumber": "991.551.037.02",
+      "petGroup": "PET 807-025 · 图位 1",
+      "applicability": "991.1 Coupe 溜背尾窗下后行李台地毯盖板与儿童座椅上锚扣（PR 682 柏林之声 300W 后低音炮网罩已独立建模）"
+    },
+    {
+      "assemblyId": "pm991-int-rear-cabin",
+      "meshName": "Rear991__quarter_panels_burmester",
+      "nameZh": "左/右后侧围双色真皮内饰板与后扶手凹槽",
+      "oemNumber": "991.555.205.05",
+      "relatedOems": ["991.555.206.05"],
+      "petGroup": "PET 807-025 · 图位 6/7",
+      "applicability": "991.1 Coupe 后排左右侧围 BR/970 黑/铂金灰双色真皮饰板与后扶手凹槽（左右柏林之声环绕喇叭罩已独立建模）"
+    },
+    {
+      "assemblyId": "pm991-int-rear-cabin",
+      "meshName": "Rear991__burmester_quarter_left",
+      "nameZh": "PR 682 柏林之声左后侧围环绕喇叭罩（中音+高音 · 独立精修）",
+      "oemNumber": "991.555.049.001E0",
+      "relatedOems": ["7PP.035.415.B"],
+      "petGroup": "PET 807-025 · 图位 12 / 911-005",
+      "applicability": "991.1 Coupe 左后侧围 PR 682 Burmester 异形圆角梯形拉丝铝外框、微孔金属网面与镀铬 Burmester 铭牌条（7 视角精修）"
+    },
+    {
+      "assemblyId": "pm991-int-rear-cabin",
+      "meshName": "Rear991__burmester_quarter_right",
+      "nameZh": "PR 682 柏林之声右后侧围环绕喇叭罩（中音+高音 · 独立精修）",
+      "oemNumber": "991.555.050.001E0",
+      "relatedOems": ["7PP.035.415.B"],
+      "petGroup": "PET 807-025 · 图位 12 / 911-005",
+      "applicability": "991.1 Coupe 右后侧围 PR 682 Burmester 异形圆角梯形拉丝铝外框、微孔金属网面与镀铬 Burmester 铭牌条（7 视角精修）"
+    },
+    {
+      "assemblyId": "pm991-int-rear-cabin",
+      "meshName": "Rear991__burmester_subwoofer",
+      "nameZh": "PR 682 柏林之声后行李台 300W 主动低音炮喇叭罩（独立精修）",
+      "oemNumber": "991.555.465.001E0",
+      "relatedOems": ["991.645.551.00"],
+      "petGroup": "PET 807-025 / 911-005",
+      "applicability": "991.1 Coupe 后窗台板 PR 682 Burmester 300W 主动式重低音箱宽幅拉丝铝网罩与镀铬铭牌条"
+    },
+    {
+      "assemblyId": "pm991-int-rear-cabin",
+      "meshName": "Rear991__seatbelts_rear",
+      "nameZh": "后排左/右三点式安全带与中央双安全带锁扣",
+      "oemNumber": "991.803.035.01A23",
+      "relatedOems": ["991.803.036.01A23", "991.803.185.00"],
+      "petGroup": "PET 812-005 · 图位 1/4",
+      "applicability": "991.1 Coupe 2+2 后排黑色三点式安全带卷收器织带、导向环及中央红色解锁键锁扣"
+    },
+    {
+      "assemblyId": "pm991-int-cabin-liner",
+      "meshName": "Liner991__pillars_abc_coupe",
+      "nameZh": "Coupe 左/右 A 柱、B 柱、C 柱内饰板与前排 B 柱安全带调节器",
+      "oemNumber": "991.555.181.051E0",
+      "relatedOems": ["991.555.182.051E0", "991.555.185.02", "991.555.186.02", "991.555.187.02", "991.555.188.02", "991.803.033.03A23", "991.803.034.03A23"],
+      "petGroup": "PET 807-055 / 807-045 / 812-000",
+      "applicability": "991.1 Coupe 炭黑 Alcantara 完整车顶顶棚蒙皮（框合 PR 651 天窗开口）、扁平宽幅 A/B/C 柱内衬及 B 柱前排安全带高度调节导向环"
+    },
+    {
+      "assemblyId": "pm991-int-cabin-liner",
+      "meshName": "Liner991__visors_dome_console",
+      "nameZh": "Coupe 左/右遮阳板与前顶灯 PR 630 LED 阅读灯控制盒",
+      "oemNumber": "991.731.051.04",
+      "relatedOems": ["991.731.052.04", "991.613.231.051E0"],
+      "petGroup": "PET 807-055 / 903-006",
+      "applicability": "991.1 Coupe 前风挡上沿左右遮阳板（带化妆镜盖）及前排 PR 630 LED 阅读顶灯总成（不含天窗开关段）"
+    },
+    {
+      "assemblyId": "pm991-int-cabin-liner",
+      "meshName": "Liner991__sills_carrera_s_seals",
+      "nameZh": "左/右 Carrera S 不锈钢迎宾踏板与 Coupe 无框车门密封条",
+      "oemNumber": "991.551.471.01",
+      "relatedOems": ["991.551.472.01", "991.537.075.02", "991.537.377.02", "991.537.378.02"],
+      "petGroup": "PET 807-015 / 804-010",
+      "applicability": "991.1 Carrera S 专属拉丝不锈钢蚀刻 Carrera S 迎宾踏板、门槛内护板及 Coupe 车门环绕 EPDM 密封胶条"
+    },
+    {
+      "assemblyId": "pm991-int-cabin-liner",
+      "meshName": "Liner991__carpet_mats_2plus2",
+      "nameZh": "2+2 座舱主地毯与 PR 810 四件套定制绒面脚垫（BR/970）",
+      "oemNumber": "991.551.011.06",
+      "relatedOems": ["991.551.613.00"],
+      "petGroup": "PET 807-010 · 图位 1/14",
+      "applicability": "991.1 2+2 长轴距座舱一体成型主地毯（BR/970 铂金灰）及 PR 810 前/后四件套深炭灰包边脚垫"
+    },
+    {
+      "assemblyId": "pm991-int-cabin-liner",
+      "meshName": "Frunk991__main_carpet_tub_145l",
+      "nameZh": "991.1 后驱 145L 前备箱深盆主地毯槽（A31 炭黑）",
+      "oemNumber": "991.551.045.05A31",
+      "petGroup": "PET 807-000 · 图位 1",
+      "applicability": "991.1 RWD 专属 145L 深盆成型针刺绒面行李箱主槽，与 981 共用 8 件护盖零缝隙嵌合"
+    },
+    {
+      "assemblyId": "pm991-int-cabin-liner",
+      "meshName": "Frunk991__lock_trim_panel",
+      "nameZh": "991.1 前备箱前围锁架绒面饰板与锁环护框",
+      "oemNumber": "991.551.051.01A31",
+      "petGroup": "PET 807-000 · 图位 7",
+      "applicability": "991.1 前备箱前围锁架护板及不锈钢前盖锁环饰框（与 981 共用锁挡板 991.555.411 衔接）"
+    },
+    {
+      "assemblyId": "pm991-int-sunroof",
+      "meshName": "Sunroof991__cassette_frame",
+      "nameZh": "铝合金天窗框架总成（PR 651 外滑式钢顶底框与横梁）",
+      "oemNumber": "991.566.143.01",
+      "relatedOems": ["991.566.443.01"],
+      "petGroup": "PET 811-000 · 图位 1",
+      "applicability": "991.1 Coupe PR 651 外滑式钢顶天窗弧形铝合金主框架、中部横向加强撑（443.01）、车顶固定翻边与四角排水嘴"
+    },
+    {
+      "assemblyId": "pm991-int-sunroof",
+      "meshName": "Sunroof991__steel_lid_panel",
+      "nameZh": "外滑式天窗金属顶盖板（PR 651 · 铂银 1H/LM7T 同色漆面）",
+      "oemNumber": "991.566.343.01GRV",
+      "relatedOems": ["991.566.343.01"],
+      "petGroup": "PET 811-000 · 图位 2",
+      "applicability": "991.1 Carrera S 选装 PR 651 冲压钢制外滑/上掀天窗顶盖板（GRV 原厂底漆喷涂 1H/LM7T 铂银金属漆；选装 PR 653 玻璃顶盖另计）"
+    },
+    {
+      "assemblyId": "pm991-int-sunroof",
+      "meshName": "Sunroof991__drive_motor_ecu",
+      "nameZh": "天窗驱动电机与集成霍尔防夹控制单元（PR 651 钢顶专用）",
+      "oemNumber": "991.624.909.00",
+      "relatedOems": ["991.624.911.00", "991.624.913.00"],
+      "petGroup": "PET 811-005 · 图位 10 / 904-000",
+      "applicability": "991.1 PR 651 钢顶天窗前置居中博世/伟巴斯特蜗轮蜗杆驱动电机（909.00；PR 653 玻璃顶为 911.00，电动遮阳帘为 913.00），集成 16 齿青铜输出齿轮、应急内六角手摇孔及 6 针霍尔防夹 ECU 控制盒"
+    },
+    {
+      "assemblyId": "pm991-int-sunroof",
+      "meshName": "Sunroof991__guide_rails_cables",
+      "nameZh": "左/右铝合金滑轨、外滑举升连杆机构与推拉驱动拉索总成",
+      "oemNumber": "991.566.351.00",
+      "relatedOems": ["991.566.352.00", "991.566.960.01"],
+      "petGroup": "PET 811-005 · 图位 3/4/6",
+      "applicability": "991.1 天窗左侧（351.00）/ 右侧（352.00）挤压铝精密导轨、前后滑块、X 型外滑举升剪刀臂及不锈钢螺旋推拉驱动拉索导管（修理包 991.566.960.01）"
+    },
+    {
+      "assemblyId": "pm991-int-sunroof",
+      "meshName": "Sunroof991__wind_deflector_mesh",
+      "nameZh": "前置自动弹起式网格挡风扰流板与双臂弹簧支架",
+      "oemNumber": "9P1.898.511",
+      "relatedOems": ["991.566.161.00"],
+      "petGroup": "PET 811-000 · 图位 8",
+      "applicability": "991.1 Coupe 天窗前开口自动弹起式声学细网挡风扰流板总成（现行后继号 9P1.898.511 替代原号 991.566.161.00）"
+    },
+    {
+      "assemblyId": "pm991-int-sunroof",
+      "meshName": "Sunroof991__perimeter_weatherseals",
+      "nameZh": "天窗外圈 EPDM 密封胶条、内框止水条与左右侧导水槽饰条",
+      "oemNumber": "9P1.898.522.A",
+      "relatedOems": ["9P1.877.441", "991.566.901.00", "991.566.902.00", "991.566.923.00", "991.566.924.00", "991.566.927.00", "991.566.928.00"],
+      "petGroup": "PET 811-000 · 图位 5/12",
+      "applicability": "991.1 PR 651 天窗外周 EPDM 密封胶条套件（9P1.898.522.A）、内框止水胶条（9P1.877.441）及左右滑轨外侧防尘导水密封条"
+    },
+    {
+      "assemblyId": "pm991-int-sunroof",
+      "meshName": "Sunroof991__inner_sunshade_liner",
+      "nameZh": "天窗内衬滑动遮阳板与 Alcantara 天窗开口内框饰条",
+      "oemNumber": "991.555.591.01",
+      "relatedOems": ["991.555.791.001E0"],
+      "petGroup": "PET 807-020 / 811-000",
+      "applicability": "991.1 Coupe PR 651 炭黑 Alcantara 手动推拉内衬遮阳板（带内凹拉手）及天窗开口内缘包边饰框（591.01）"
+    },
+    {
+      "assemblyId": "pm991-int-sunroof",
+      "meshName": "Sunroof991__drain_hoses_4corner",
+      "nameZh": "四角天窗排水软管总成（前 A 柱双管 + 后 C 柱双管及止回阀）",
+      "oemNumber": "991.562.363.02",
+      "relatedOems": ["991.562.364.02"],
+      "petGroup": "PET 811-010 · 图位 1/2",
+      "applicability": "991.1 天窗四角柔性排水管路（左 363.02 / 右 364.02），前双管沿 A 柱通往前围板、后双管沿 C 柱通往后轮拱鸭嘴止回阀"
+    },
+    {
+      "assemblyId": "pm991-int-sunroof",
+      "meshName": "Sunroof991__overhead_switch_console",
+      "nameZh": "顶棚天窗电动控制开关总成与主线束插接器（PR 651）",
+      "oemNumber": "991.613.124.011E0",
+      "relatedOems": ["991.613.224.011E0"],
+      "petGroup": "PET 903-015 · 图位 1",
+      "applicability": "991.1 选装 PR 651 顶棚阅读灯后沿三向滑移/上掀翘板控制开关总成（1E0 哑光黑配银色饰圈）及直连天窗驱动电机 6 针防夹 ECU 线束"
+    },
+    {
+      "assemblyId": "pm991-int-burmester-doors",
+      "meshName": "Door991__burmester_mid_left",
+      "nameZh": "PR 682 柏林之声左前车门上部中音喇叭罩（独立精修）",
+      "oemNumber": "991.555.443.001E0",
+      "relatedOems": ["7PP.035.411.E"],
+      "petGroup": "PET 807-005 / 911-005",
+      "applicability": "991.1 左前门上部 100mm 中音单元 PR 682 Burmester 独立 3D 倒角拉丝铝外框、微孔金属网面与镀铬铭牌条"
+    },
+    {
+      "assemblyId": "pm991-int-burmester-doors",
+      "meshName": "Door991__burmester_mid_right",
+      "nameZh": "PR 682 柏林之声右前车门上部中音喇叭罩（独立精修）",
+      "oemNumber": "991.555.444.001E0",
+      "relatedOems": ["7PP.035.411.E"],
+      "petGroup": "PET 807-005 / 911-005",
+      "applicability": "991.1 右前门上部 100mm 中音单元 PR 682 Burmester 独立 3D 倒角拉丝铝外框、微孔金属网面与镀铬铭牌条"
+    },
+    {
+      "assemblyId": "pm991-int-burmester-doors",
+      "meshName": "Door991__burmester_woofer_left",
+      "nameZh": "PR 682 柏林之声左前车门下部 200mm 低音喇叭罩（独立精修）",
+      "oemNumber": "991.555.581.00V08",
+      "relatedOems": ["7PP.035.453.B"],
+      "petGroup": "PET 807-005 / 911-005",
+      "applicability": "991.1 左前门下部 200mm 低音单元 PR 682 Burmester 标志性宽幅异形拉丝铝外框、微孔金属网面与镀铬 Burmester 铭牌条"
+    },
+    {
+      "assemblyId": "pm991-int-burmester-doors",
+      "meshName": "Door991__burmester_woofer_right",
+      "nameZh": "PR 682 柏林之声右前车门下部 200mm 低音喇叭罩（独立精修）",
+      "oemNumber": "991.555.582.00V08",
+      "relatedOems": ["7PP.035.453.B"],
+      "petGroup": "PET 807-005 / 911-005",
+      "applicability": "991.1 右前门下部 200mm 低音单元 PR 682 Burmester 标志性宽幅异形拉丝铝外框、微孔金属网面与镀铬 Burmester 铭牌条"
+    },
+    {
+      "assemblyId": "pm991-int-steering",
+      "meshName": "Steer991__sportdesign_rim",
+      "nameZh": "PR 840 三辐 SportDesign 真皮方向盘握环与后轮毂总成",
+      "oemNumber": "991.347.803.52A34",
+      "relatedOems": ["991.347.803.50A34"],
+      "petGroup": "PET 403-005 · 图位 1",
+      "applicability": "991.1 PR 840 专属 370mm 平滑黑色真皮运动方向盘握环（含 10/2 点人体工学拇指凹槽、哑光黑后壳与铸铝花键转向柱接口，适配 PDK PR 250）"
+    },
+    {
+      "assemblyId": "pm991-int-steering",
+      "meshName": "Steer991__spokes_bezel",
+      "nameZh": "SportDesign 三辐拉丝电镀银饰框与 SPORT 指示窗",
+      "oemNumber": "991.347.803.52",
+      "relatedOems": ["991.347.803.52A34"],
+      "petGroup": "PET 403-005 · 图位 1",
+      "applicability": "991.1 SportDesign 标志性圆形拉丝电镀银气囊外框、左右辐条 SPORT / SPORT PLUS / LAUNCH CONTROL 亮黑指示窗及 6 点位镂空双腿下辐"
+    },
+    {
+      "assemblyId": "pm991-int-steering",
+      "meshName": "Steer991__pdk_paddles",
+      "nameZh": "PDK 锻造拉丝铝换挡拨片总成（左 − / 右 +）",
+      "oemNumber": "991.347.803.52",
+      "relatedOems": ["991.613.285.00"],
+      "petGroup": "PET 403-005 · PR 840 / 250",
+      "applicability": "991.1 PR 840 SportDesign 专属锻造拉丝金属 PDK 换挡拨片，位于 9 点（降挡 −）与 3 点（升挡 +）辐条后方"
+    },
+    {
+      "assemblyId": "pm991-int-steering",
+      "meshName": "Steer991__airbag_crest",
+      "nameZh": "圆形真皮驾驶员安全气囊与彩色保时捷盾徽",
+      "oemNumber": "991.803.089.03A34",
+      "relatedOems": ["991.803.089.01A34", "991.803.089.02A34"],
+      "petGroup": "PET 812-050 · 图位 3",
+      "applicability": "991.1 SportDesign 专属圆形缝线黑色真皮驾驶员安全气囊模块，中央内嵌立体彩色金属保时捷盾徽"
+    },
+    {
+      "assemblyId": "pm991-int-steering-column",
+      "meshName": "SteerCol991__clockspring_sas",
+      "nameZh": "转向柱时钟弹簧（游丝）与转向角传感器总成",
+      "oemNumber": "7PP.953.568.BB",
+      "relatedOems": ["958.652.211.00", "7PP.953.568.CP"],
+      "petGroup": "PET 903-010 · 图位 2",
+      "applicability": "991.1 / 981 通用转向柱前端时钟弹簧滑环与转向角传感器（带同心迷宫防尘唇、12 点位安全黄色 2 针气囊插头与 12 针拨片/多功能插口，紧贴方向盘后轮毂）"
+    },
+    {
+      "assemblyId": "pm991-int-steering-column",
+      "meshName": "SteerCol991__shroud_collar_carrier",
+      "nameZh": "组合开关防尘收口环、上轴承套与仪表横梁支架",
+      "oemNumber": "991.613.051.501E0",
+      "relatedOems": ["991.552.473.001E0", "991.552.475.001E0"],
+      "petGroup": "PET 903-010 · 图位 1 / 6",
+      "applicability": "衔接转向柱上下护罩前端开口与时钟弹簧的 PA66-GF30 防尘收口圈、拉丝钢上轴承过渡套与双耳铸铝仪表横梁安装座"
+    },
+    {
+      "assemblyId": "pm991-int-steering-column",
+      "meshName": "SteerCol991__splined_shaft_tube",
+      "nameZh": "转向柱 28 齿花键主轴、吸能溃缩外管柱与万向节叉头",
+      "oemNumber": "991.347.019.07",
+      "relatedOems": ["991.347.019.06", "N.907.991.02"],
+      "petGroup": "PET 403-000 · 图位 1",
+      "applicability": "与方向盘后花键座同轴咬合的机加工钢质 28 齿花键转向主轴（含镀金锌卡簧）、黑色阳极氧化溃缩外管柱及铸铝后万向节叉头"
+    },
+    {
+      "assemblyId": "pm991-int-steering-column",
+      "meshName": "SteerCol991__tilt_adjust_lever",
+      "nameZh": "转向柱手动四向调节锁紧手柄与底部防尘护壳（PR 647/655）",
+      "oemNumber": "991.347.821.001E0",
+      "relatedOems": ["991.552.475.001E0"],
+      "petGroup": "PET 403-000 / 903-010 · PR 647/655",
+      "applicability": "填补 991.1 转向柱下护罩底部长方形开口的手动倾角/伸缩锁紧弯柄、偏心凸轮锁止座与底部防尘收口托板"
     }
   ]
 }

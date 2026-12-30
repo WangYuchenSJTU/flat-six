@@ -209,6 +209,7 @@ function sceneFromSeed(seed, opts = {}) {
       xrayGroupZh: a.xrayGroupZh || null,
       garageStructure: a.garageStructure || null,
       interiorZone: a.interiorZone || null,
+      exteriorZone: a.exteriorZone || null,
       loadLayer,
       ...assetStatus(abs),
       transform: transforms.layers[a.id] || normalizeTransform(a.transform) || null,
