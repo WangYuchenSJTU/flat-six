@@ -635,7 +635,7 @@ def build_engine_oil_module(mats):
     for dx, dz in ((0.0, -0.025), (0.0, 0.025), (-0.015, 0.0), (0.015, 0.0)):
         add_cyl(bm, cp(hx_xc + dx, top_y + 0.0010, hx_zc + dz), cp(hx_xc + dx, top_y + 0.0020, hx_zc + dz), 0.0016, 0.0012, MAT_CAST_ALU, nseg=10)
 
-    # Twin Curved Aluminum Coolant Spigots emerging vertically from HX top-right (-X) & bending 90 deg to Car Right (-X)
+    # Twin Curved Aluminum Coolant Spigots + black EPDM rubber hose cuffs & spring-band steel clamps!
     for sz in (P["spig_z_rear"], P["spig_z_front"]):
         pts_spig = [
             (P["spig_x_base"], top_y - 0.002, sz),
@@ -643,6 +643,11 @@ def build_engine_oil_module(mats):
             (P["spig_x_tip"], P["spig_y_elbow"], sz),
         ]
         add_spigot_tube(bm, pts_spig, P["spig_r"], mat_idx=MAT_FORGED_ALU)
+        # Black EPDM rubber coolant hose collar + spring-band steel clamp seated on spigot neck
+        add_cyl(bm, cp(P["spig_x_tip"] + 0.002, P["spig_y_elbow"], sz), cp(P["spig_x_tip"] + 0.018, P["spig_y_elbow"], sz),
+                P["spig_r"] + 0.0024, P["spig_r"] + 0.0024, MAT_RUBBER, nseg=18)
+        add_cyl(bm, cp(P["spig_x_tip"] + 0.008, P["spig_y_elbow"], sz), cp(P["spig_x_tip"] + 0.014, P["spig_y_elbow"], sz),
+                P["spig_r"] + 0.0036, P["spig_r"] + 0.0036, MAT_HARDWARE, nseg=18)
 
     # -------------------------------------------------------------------------
     # 5. Brass Hex Oil Pressure Sender (94860621300) + Black 2-Pin Connector
@@ -688,7 +693,7 @@ def build_engine_oil_module(mats):
 # =============================================================================
 # OBJECT 2: Oil_AOS_and_Filler_Neck
 # =============================================================================
-def build_aos_and_filler(mats):
+def build_aos_and_filler(mats, include_stub_filler: bool = True):
     bm = bmesh.new()
 
     # -------------------------------------------------------------------------
@@ -787,7 +792,13 @@ def build_aos_and_filler(mats):
 
     # -------------------------------------------------------------------------
     # 2. Curved Black Oil Filler Neck & OEM Yellow-Icon Porsche Cap
+    #    (Only built on canonical 7-view standalone studio console; for 991.1
+    #    Car-Space assembly `oil-cooling-991.glb`, replaced by the real OEM
+    #    rear-left oil filler extension tube 991.107.019.05 + cap 991.107.475.00!)
     # -------------------------------------------------------------------------
+    if not include_stub_filler:
+        return finalize_part("Oil_AOS_and_Filler_Neck", bm, mats, sharp_deg=42.0)
+
     fcx, fcy, fcz = P["fil_collar_x"], P["fil_collar_y"], P["fil_collar_z"]
     cax, cay, caz = P["fil_cap_x"], P["fil_cap_y"], P["fil_cap_z"]
     fr = P["fil_tube_r"]
@@ -878,9 +889,9 @@ def build_pdk_transfer_lines(mats):
     # -> jogs outboard ahead of engine bank (Z>-1.415) -> OVER rear CV axle (Z=-1.212, Y=0.435 > 0.384)
     # -> descends to PDK cooler front outer port (X=0.178, Y=0.354, Z=-0.862)
     line_a = [
-        cp(0.030, 0.570, -1.470),
-        cp(0.072, 0.570, -1.430),
-        cp(0.098, 0.568, -1.356),
+        cp(0.022, 0.560, -1.470),
+        cp(0.072, 0.566, -1.430),
+        cp(0.098, 0.566, -1.356),
         cp(0.188, 0.525, -1.305),
         cp(0.208, 0.448, -1.212),
         cp(0.208, 0.402, -1.040),
@@ -889,9 +900,9 @@ def build_pdk_transfer_lines(mats):
     ]
     # Return hardline: paired parallel alongside supply line to PDK cooler rear outer port (Z=-0.922)
     line_b = [
-        cp(0.030, 0.570, -1.530),
-        cp(0.080, 0.566, -1.470),
-        cp(0.104, 0.560, -1.360),
+        cp(0.022, 0.560, -1.530),
+        cp(0.080, 0.562, -1.470),
+        cp(0.104, 0.558, -1.360),
         cp(0.196, 0.502, -1.302),
         cp(0.216, 0.428, -1.212),
         cp(0.216, 0.382, -1.045),
@@ -902,9 +913,9 @@ def build_pdk_transfer_lines(mats):
     path_a = add_tube_c(bm, line_a, 0.0072, mat_idx=MAT_FORGED_ALU, spline=True, nseg=18)
     path_b = add_tube_c(bm, line_b, 0.0072, mat_idx=MAT_STAINLESS, spline=True, nseg=18)
 
-    # Machined banjo/union fittings where lines join the lifted cast console flank
+    # Machined banjo/union fittings where lines join the isotropic cast console flank
     for z_u in (-1.470, -1.530):
-        add_cyl(bm, cp(0.024, 0.570, z_u), cp(0.044, 0.570, z_u), 0.0110, 0.0100, MAT_BRASS, nseg=6)
+        add_cyl(bm, cp(0.018, 0.560, z_u), cp(0.036, 0.560, z_u), 0.0105, 0.0095, MAT_BRASS, nseg=6)
 
     # Twin quick-connect brass/aluminum coupler collars at PDK_COOLER_PORT
     for pt_end, pt_prev in ((path_a[-1], path_a[-2]), (path_b[-1], path_b[-2])):
@@ -939,23 +950,172 @@ def build_pdk_transfer_lines(mats):
 # =============================================================================
 # BUILD & PIPELINE ENTRYPOINTS
 # =============================================================================
-def build_scene():
+def _calibrate_oil_materials(mats):
+    """Calibrate high-contrast OEM Porsche 991.1 oil console materials (pm_991_oil_filter_cooler_console_01..05):
+    - Deep matte satin-black PA66-GF30 on oil filter cap, cyclone AOS, and oil filler neck (fixes washed-out grey!)
+    - Crisp bright sand-cast aluminum console + gleaming brazed-aluminum heat exchanger plates
+    - Rich golden brass oil pressure sender + vibrant Porsche OEM oil-cap yellow
+    """
+    overrides = {
+        MAT_CAST_ALU: ((0.30, 0.305, 0.315), (0.44, 0.445, 0.455), 0.28),
+        MAT_FORGED_ALU: ((0.46, 0.47, 0.48), (0.62, 0.63, 0.64), 0.34),
+        MAT_STAINLESS: ((0.48, 0.49, 0.50), (0.66, 0.67, 0.68), 0.36),
+        MAT_COMPOSITE: ((0.014, 0.015, 0.018), (0.028, 0.030, 0.034), 0.30),
+        MAT_RUBBER: ((0.010, 0.011, 0.013), (0.020, 0.022, 0.025), 0.32),
+        MAT_DARK_STEEL: ((0.035, 0.038, 0.042), (0.070, 0.074, 0.080), 0.30),
+        MAT_BRASS: ((0.58, 0.42, 0.12), (0.76, 0.56, 0.18), 0.36),
+        MAT_YELLOW_CAP: ((0.82, 0.62, 0.03), (0.96, 0.76, 0.06), 0.50),
+    }
+    for idx, (ca, cb, ao_min) in overrides.items():
+        if idx >= len(mats):
+            continue
+        nt = mats[idx].node_tree
+        for n in nt.nodes:
+            if n.type == "VALTORGB":
+                n.color_ramp.elements[0].color = (*ca, 1.0)
+                n.color_ramp.elements[1].color = (*cb, 1.0)
+            elif n.type == "MAP_RANGE" and abs(n.inputs["To Max"].default_value - 1.0) < 1e-4:
+                n.inputs["To Min"].default_value = ao_min
+
+
+def add_991_car_oil_filler_extension(aos_obj, mats, boss_car_xyz):
+    """Append the real 991.1 Carrera S PA66 corrugated oil filler extension pipe (991.107.019.05)
+    and rear-left engine-bay service cap (991.107.475.00, brushed silver ring + black grip + yellow oil icon)
+    directly onto `Oil_AOS_and_Filler_Neck` in exact 1:1 991.1 Car Space.
+
+    Routes cleanly from the engine oil console cast boss around the rear-right of the oil filter housing,
+    behind the left intake manifold / ahead of MA103_Carrier_Mounts (Z=-1.742), and outboard of
+    Intake_Airbox_991 (+X=+0.352 > 0.307) up into the unobstructed rear-left service bay!
+    """
+    bm = bmesh.new()
+    bm.from_mesh(aos_obj.data)
+
+    bx, by, bz = boss_car_xyz
+    # 1. Molded matte-black PA66 locking collar + low-profile 90-deg swivel elbow seated in cast boss
+    add_lathe_c(
+        bm,
+        [(0.0085, -0.006), (0.0125, 0.000), (0.0125, 0.006), (0.0105, 0.010)],
+        cp(bx, by, bz), cd(0, 1, 0), mat_idx=MAT_COMPOSITE, nseg=20, cap0=True, cap1=True,
+    )
+
+    # 2. Continuous OEM PA66 Oil Filler Extension Tube (991.107.019.05) -> raised FLUSH into
+    #    left engine-bay service cover cutout (+0.348, 0.854, -1.860) right beneath the rear decklid!
+    cap_x, cap_y, cap_z = 0.348, 0.854, -1.860
+    pipe_pts = [
+        cp(bx,     by + 0.005, bz),          # Inside cast aluminum oil console filler boss
+        cp(bx - 0.012, 0.590,  bz - 0.018),  # Low 90-deg exit elbow strictly under lowered distributor (<0.635)
+        cp(-0.056, 0.590,     -1.592),       # Clears right flank of angled oil filter housing (X>=-0.033)
+        cp(-0.032, 0.594,     -1.648),       # Sweeps smoothly behind angled oil filter housing
+        cp(+0.058, 0.596,     -1.702),       # Crosses to Car Left below throttle body & above belt drive (<=0.572)
+        cp(+0.165, 0.596,     -1.745),       # Open lateral corridor: between DFI rail (-1.728) & carrier (-1.760), below airbox (>=0.625)
+        cp(+0.285, 0.598,     -1.745),       # Sweeps outboard past rear-left runner & strictly below airbox wing
+        cp(+0.348, 0.632,     -1.772),       # Rounds outboard flank of Intake_Airbox_991 (X_max=+0.307)
+        cp(cap_x,  0.715,     -1.842),       # Climbs cleanly into upper rear-left decklid service bay
+        cp(cap_x,  0.800,     -1.858),       # Rises vertically toward left service cover oil cutout
+        cp(cap_x,  cap_y - 0.016, cap_z),    # Seats concentrically inside left service cover cutout!
+    ]
+    path = add_tube_c(bm, pipe_pts, 0.0115, mat_idx=MAT_COMPOSITE, spline=True, nseg=22)
+
+    # Molded corrugated flex-bellows ribs along the outboard rear-left climb (authentic PA12/PA66 detail!)
+    n_p = len(path)
+    for idx in range(int(n_p * 0.66), int(n_p * 0.90), 2):
+        if idx <= 0 or idx >= n_p - 1:
+            continue
+        t_v = (path[idx + 1] - path[idx - 1]).normalized()
+        add_cyl(bm, path[idx] - t_v * 0.0022, path[idx] + t_v * 0.0022, 0.0142, 0.0142, MAT_COMPOSITE, nseg=20)
+
+    # Molded black retention collar tucked cleanly below left service cover cutout (r<=0.024 < r_hole=0.0285 -> 0 clash!)
+    add_lathe_c(
+        bm,
+        [
+            (0.0125, -0.026),
+            (0.0165, -0.020),
+            (0.0225, -0.012),
+            (0.0240, -0.004),
+            (0.0210,  0.000),
+        ],
+        cp(cap_x, cap_y, cap_z), cd(0, 1, 0), mat_idx=MAT_COMPOSITE, nseg=32, cap0=True, cap1=True,
+    )
+
+    # 3. Authentic 991.1 Porsche Oil Filler Cap (991.107.475.00) matching bat_60.jpg & img_041.jpg:
+    #    - Matte-black cap body + gleaming brushed silver perimeter ring + ribbed black grip bar + yellow oil-can icon!
+    cap_r = 0.0252
+    # Main black cap body
+    add_lathe_c(
+        bm,
+        [
+            (0.0195, -0.002),
+            (cap_r * 0.94, 0.000),
+            (cap_r * 0.96, 0.008),
+            (cap_r * 0.88, 0.013),
+            (cap_r * 0.72, 0.015),
+        ],
+        cp(cap_x, cap_y, cap_z), cd(0, 1, 0), mat_idx=MAT_COMPOSITE, nseg=36, cap0=True, cap1=True,
+    )
+    # Iconic gleaming brushed-silver metallic perimeter bezel ring (signature 991.1 cap detail!)
+    add_lathe_c(
+        bm,
+        [
+            (cap_r * 0.90, 0.001),
+            (cap_r * 1.02, 0.003),
+            (cap_r * 1.03, 0.009),
+            (cap_r * 0.95, 0.0135),
+            (cap_r * 0.84, 0.0140),
+            (cap_r * 0.84, 0.0110),
+        ],
+        cp(cap_x, cap_y, cap_z), cd(0, 1, 0), mat_idx=MAT_FORGED_ALU, nseg=36, cap0=True, cap1=True,
+    )
+    # Raised matte-black central ergonomic grip bar (oriented across cap matching bat_60.jpg!)
+    bar_y = cap_y + 0.0165
+    add_rbox(
+        bm, cap_r * 0.84, cap_r * 0.34, 0.0055, 0.0022,
+        cmat((cap_x, bar_y, cap_z), (1, 0, 0), (0, 1, 0)), MAT_COMPOSITE, cuts=3,
+    )
+    # Crisp bright yellow Porsche OEM Oil-Can Icon & side accent stripes inlaid proud atop cap grip!
+    y_ico = bar_y + 0.0058
+    # Oil-can body
+    add_rbox(bm, 0.0068, 0.0038, 0.0010, 0.0003, cmat((cap_x - 0.001, y_ico, cap_z), (1, 0, 0), (0, 1, 0)), MAT_YELLOW_CAP, cuts=1)
+    # Oil-can angled spout pointing right & handle loop on left
+    add_rbox(bm, 0.0052, 0.0014, 0.0010, 0.0002, cmat((cap_x + 0.0065, y_ico, cap_z + 0.0012), (1, 0, 0), (0, 1, 0)), MAT_YELLOW_CAP, cuts=1)
+    add_rbox(bm, 0.0022, 0.0024, 0.0010, 0.0002, cmat((cap_x - 0.0085, y_ico, cap_z + 0.0006), (1, 0, 0), (0, 1, 0)), MAT_YELLOW_CAP, cuts=1)
+    # Oil droplet tip
+    add_cyl(bm, cp(cap_x + 0.0115, y_ico - 0.0006, cap_z - 0.0012), cp(cap_x + 0.0115, y_ico + 0.0010, cap_z - 0.0012), 0.0013, 0.0010, MAT_YELLOW_CAP, nseg=10)
+
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(aos_obj.data)
+    bm.free()
+    aos_obj.data.update()
+
+
+def build_scene(car_reroute: bool = True):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mats = build_oem_materials()
+    _calibrate_oil_materials(mats)
     oil_mod = build_engine_oil_module(mats)
-    aos_fil = build_aos_and_filler(mats)
-    # Seat console cleanly above lifted MA1.03 crankcase spine bolts (Y>=0.558 > 0.553) & compact vertically
-    # below Intake Distributor (Y<=0.672 < 0.682) while keeping 100% of sculpted geometry intact!
-    Y_OLD_MIN, Y_OLD_MAX = 0.4862, 0.6699
-    Y_NEW_MIN, Y_NEW_MAX = 0.558, 0.658
-    y_scale = (Y_NEW_MAX - Y_NEW_MIN) / (Y_OLD_MAX - Y_OLD_MIN)
-    # Rigid +85mm Car +Z forward shift (Blender -Y) synced to real-length MA1.03 engine (ENG_ZC=-1.580)!
-    CAR_Z_SHIFT_FWD = 0.085
+    aos_fil = build_aos_and_filler(mats, include_stub_filler=(not car_reroute))
+    # PURE ISOTROPIC (1:1:1 X=Y=Z — ZERO elliptical squashing on AOS drum & oil filter cap!)
+    # Seated cleanly above MA1.03 crankcase spine (Y>=0.542 > 0.5395) & compact enough (Y<=0.631)
+    # so the lowered Intake_Distributor_Throttle (bottom Y=0.635) hugs the MA1.03 engine tightly!
+    Y_OLD_MIN = 0.4862
+    Y_NEW_MIN = 0.542
+    S_ISO = 0.56
+    BL_Y_CENTER = -P["zc"]        # Blender +Y = -Car Z = +1.605
+    CAR_Z_SHIFT_FWD = 0.095       # Rigid +95mm Car +Z forward shift synced to real-length MA1.03!
     for o in (oil_mod, aos_fil):
         for v in o.data.vertices:
-            v.co.y -= CAR_Z_SHIFT_FWD
-            v.co.z = Y_NEW_MIN + (v.co.z - Y_OLD_MIN) * y_scale
+            v.co.x = v.co.x * S_ISO
+            v.co.y = (BL_Y_CENTER - CAR_Z_SHIFT_FWD) + (v.co.y - BL_Y_CENTER) * S_ISO
+            v.co.z = Y_NEW_MIN + (v.co.z - Y_OLD_MIN) * S_ISO
         o.data.update()
+
+    if car_reroute:
+        # Compute exact transformed Car-Space top center of the cast aluminum oil filler boss
+        bx = P["fil_collar_x"] * S_ISO
+        by = Y_NEW_MIN + (P["fil_collar_y"] + P["fil_collar_h"] - Y_OLD_MIN) * S_ISO
+        bl_y = (BL_Y_CENTER - CAR_Z_SHIFT_FWD) + (-P["fil_collar_z"] - BL_Y_CENTER) * S_ISO
+        bz = -bl_y
+        add_991_car_oil_filler_extension(aos_fil, mats, (bx, by, bz))
+
     pdk_lines = build_pdk_transfer_lines(mats)
     return oil_mod, aos_fil, pdk_lines, mats
 
@@ -994,6 +1154,50 @@ def main():
     )
 
     if mode == "audit":
+        return
+
+    if mode == "fastexport":
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in all_objs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = all_objs[0]
+        bpy.ops.export_scene.gltf(
+            filepath=str(FINAL_GLB),
+            export_format="GLB",
+            use_selection=True,
+            export_yup=True,
+            export_apply=True,
+            export_normals=True,
+            export_texcoords=True,
+            export_materials="EXPORT",
+            export_image_format="AUTO",
+        )
+        print(f"FASTEXPORT_OIL {FINAL_GLB}")
+        return
+
+    if mode == "bake":
+        from stage3_common import _bake_atlas, gpu_lock
+        with gpu_lock():
+            sec = _bake_atlas(all_objs, mats, SLUG + "_car", BENCH_DIR / "textures_06_oil_car_v2", res=2048)
+            print(f"BAKED_OIL_2K_PBR sec={sec:.2f}")
+        bpy.ops.file.pack_all()
+        bpy.ops.wm.save_as_mainfile(filepath=str(FINAL_BLEND))
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in all_objs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = all_objs[0]
+        bpy.ops.export_scene.gltf(
+            filepath=str(FINAL_GLB),
+            export_format="GLB",
+            use_selection=True,
+            export_yup=True,
+            export_apply=True,
+            export_normals=True,
+            export_texcoords=True,
+            export_materials="EXPORT",
+            export_image_format="AUTO",
+        )
+        print(f"EXPORTED_BAKED_OIL {FINAL_GLB} ({FINAL_GLB.stat().st_size / (1024 * 1024):.2f} MB)")
         return
 
     if mode in ("fit", "fitfast"):

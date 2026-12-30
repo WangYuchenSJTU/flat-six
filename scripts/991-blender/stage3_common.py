@@ -335,8 +335,14 @@ def bake_export_and_render_7views(
             setup_cycles(samples, res=(960, 720))
             stage = setup_stage(float(verts[:, 2].min()), hdri_strength=0.68)
             views = load_fitted_views(str(fit_dir), {}, margin=0.05, add_missing=True)
+            floor_obj = bpy.data.objects.get("Floor")
             for vn, (d, kw) in views.items():
+                if floor_obj is not None:
+                    # Hide studio floor on bottom/low-elevation views so the floor plane never clips the model
+                    floor_obj.hide_render = (vn == "bottom" or float(d[2]) < 0.02)
                 render_view(stage, verts, d, str(studio_dir / f"studio_{vn}.png"), nogrid=True, **kw)
+            if floor_obj is not None:
+                floor_obj.hide_render = False
             if extra_export_objs:
                 for o in extra_export_objs:
                     o.hide_render = False

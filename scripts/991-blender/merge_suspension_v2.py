@@ -12,6 +12,7 @@ OUT_BLEND = BENCH_DIR / "suspension-991-v2.blend"
 
 FRONT_BLEND = BENCH_DIR / "front-susp-991-v2.blend"
 REAR_BLEND = BENCH_DIR / "rear-susp-991-v2.blend"
+STEER_SHAFT_BLEND = BENCH_DIR / "steering-shaft-991.blend"
 
 TARGET_OBJS = {
     "Front_Subframe_Steering",
@@ -20,13 +21,17 @@ TARGET_OBJS = {
     "Rear_Subframe_Cradle",
     "Rear_5Link_Left",
     "Rear_5Link_Right",
+    "Steering_Column_Lower_Shaft_991",
+    "Steering_Firewall_Boot_991",
 }
 
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     appended = []
-    for bp in (FRONT_BLEND, REAR_BLEND):
+    for bp in (FRONT_BLEND, REAR_BLEND, STEER_SHAFT_BLEND):
+        if not bp.exists():
+            continue
         with bpy.data.libraries.load(str(bp), link=False) as (data_from, data_to):
             data_to.objects = [nm for nm in data_from.objects if nm in TARGET_OBJS]
         for obj in data_to.objects:

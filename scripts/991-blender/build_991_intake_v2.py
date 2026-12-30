@@ -109,55 +109,55 @@ P = {
     "flange_rim_z": 0.039,         # Compact outer oval lip half-length around port
     "runner_rx_bot": 0.023,        # Runner X-radius near flange
     "runner_rz_bot": 0.030,        # Runner Z-radius near flange
-    "runner_rx_top": 0.028,        # Runner X-radius entering collector
-    "runner_rz_top": 0.027,        # Runner Z-radius entering collector
-    "runner_arch_x": 0.214,        # Clears fuel rail (X=0.268, Y=0.550) & injectors cleanly!
+    "runner_rx_top": 0.027,        # Runner X-radius entering collector
+    "runner_rz_top": 0.026,        # Runner Z-radius entering collector
+    "runner_arch_x": 0.204,        # Compact muscular arch clearing DFI fuel rail (X>=0.235) & injectors cleanly!
     "runner_top_z_spread": 0.062,  # Front/rear runner Z offset at collector (converges cleanly from 0.120!)
 
-    # Longitudinal Collector Chamber & Smooth Oval Top Cap (strictly under BIW rear parcel shelf Y=0.795!)
-    "coll_x": 0.172,
-    "coll_y": 0.720,
-    "coll_hx": 0.044,
-    "coll_hy": 0.048,
-    "coll_hz": 0.088,
-    "cap_hx": 0.036,
-    "cap_hz": 0.080,
-    "cap_y": 0.766,                # Top <= 0.788 < 0.795 BIW rear parcel shelf!
+    # Longitudinal Collector Chamber & Smooth Oval Top Cap (lowered -48mm to hug MA1.03 engine tightly!)
+    "coll_x": 0.168,
+    "coll_y": 0.674,
+    "coll_hx": 0.041,
+    "coll_hy": 0.040,
+    "coll_hz": 0.086,
+    "cap_hx": 0.034,
+    "cap_hz": 0.078,
+    "cap_y": 0.714,                # Lowered -52mm from 0.766 -> compact factory 9A1 stance!
 
     # Central Waffle-Ribbed Resonance Distributor (9A111002101)
-    "dist_y": 0.718,               # Bottom 0.718-0.048=0.670 -> +12mm clear above oil console (0.658)!
-    "dist_hx": 0.134,
-    "dist_hy": 0.048,
+    "dist_y": 0.675,               # Bottom 0.675-0.040=0.635 -> +4mm clear above oil filter (0.631) & +38mm above HX (0.597)!
+    "dist_hx": 0.132,
+    "dist_hy": 0.040,
     "dist_hz": 0.080,
-    "clamp_x": 0.122,
+    "clamp_x": 0.120,
     "clamp_w": 0.019,
 
     # Vacuum Diaphragm Actuator Pod (Front-Left of distributor)
     "vac_x": 0.032,
-    "vac_y": 0.762,
+    "vac_y": 0.712,
     "vac_z": -1.471,
-    "vac_r": 0.023,
+    "vac_r": 0.022,
 
     # Electronic Throttle Body (99760511601) + Corrugated Accordion Boot
-    "tb_y": 0.706,
+    "tb_y": 0.672,
     "tb_z_front": -1.680,
     "tb_z_rear": -1.730,
-    "tb_r": 0.042,
+    "tb_r": 0.040,
     "servo_x_end": -0.094,
     "boot_z_rear": -1.777,
-    "boot_r_in": 0.038,
-    "boot_r_out": 0.047,
+    "boot_r_in": 0.037,
+    "boot_r_out": 0.045,
 
-    # Wide Swept-Wing Contoured Rear Airbox (99111002202) — sits deeply inside BIW lock-carrier!
+    # Wide Swept-Wing Contoured Rear Airbox (99111002202) — flush & level with lowered distributor!
     "ab_z": -1.823,
-    "ab_y": 0.700,                 # Clears PADM/carrier/belt below AND BIW lock-carrier behind!
+    "ab_y": 0.680,                 # Clears MA103_Carrier_Mounts (0.5985 center / 0.618 PADM) & oil filler pipe cleanly!
     "ab_hx": 0.302,
     "ab_hz": 0.056,                # Rear edge at -1.879 -> generous clearance ahead of BIW lock-carrier (-1.975)!
-    "ab_hy_center": 0.056,
-    "ab_hy_wing": 0.062,
-    "ab_belly_drop": 0.020,
+    "ab_hy_center": 0.048,
+    "ab_hy_wing": 0.054,
+    "ab_belly_drop": 0.008,
     "ab_wing_sweep_z": 0.010,
-    "ab_roof_slope": 0.024,
+    "ab_roof_slope": 0.022,
 
     # Twin 4-Pane White Filter Inspection Windows
     "win_x_in": 0.106,
@@ -167,16 +167,16 @@ P = {
 
     # Twin Blue Corner Grommet Bushings
     "grom_x": 0.260,
-    "grom_y_top": 0.758,
-    "grom_y_bot": 0.658,
+    "grom_y_top": 0.722,
+    "grom_y_bot": 0.632,
     "grom_z": -1.823,
     "grom_r": 0.0145,
 
     # Twin Large S-Curved Swept Rear Intake Snorkels (pass cleanly UNDER BIW lock-carrier & INSIDE rear crash beam!)
     "snork_x_start": 0.172,
     "snork_x_tip": 0.098,
-    "snork_y_start": 0.674,
-    "snork_y_tip": 0.625,          # Cleanly between BIW lock-carrier (Y>=0.735) & rear bumper beam (Y<=0.530)!
+    "snork_y_start": 0.652,
+    "snork_y_tip": 0.612,          # Cleanly between BIW lock-carrier (Y>=0.735) & rear bumper beam (Y<=0.530)!
     "snork_z_start": -1.865,
     "snork_z_tip": -1.951,         # Strictly inside BIW rear crash beam envelope (-2.055)!
     "snork_rx_start": 0.065,       # Wide rounded-rect duct half-width at airbox collar
@@ -225,18 +225,18 @@ def build_intake_materials() -> list[bpy.types.Material]:
         bump_str=0.07,
         ao_dark=0.38,
     )
-    # Index 12: Bright crisp off-white pleated paper/mesh air filter medium
+    # Index 12: Deep crimson-charcoal pleated BMC/OEM air filter medium (recessed inside snorkel mouths, NOT white top slabs!)
     mats.append(
         _make_oem_mat(
-            "OEM_Filter_White",
-            (0.84, 0.85, 0.84),
-            (0.94, 0.95, 0.94),
+            "OEM_Filter_Pleat",
+            (0.20, 0.035, 0.035),
+            (0.32, 0.060, 0.055),
             metallic=0.0,
-            rough_lo=0.72,
-            rough_hi=0.86,
-            noise_scale=220.0,
-            bump_str=0.14,
-            ao_dark=0.68,
+            rough_lo=0.76,
+            rough_hi=0.88,
+            noise_scale=240.0,
+            bump_str=0.18,
+            ao_dark=0.52,
         )
     )
     # Index 13: Iconic OEM Porsche bright cobalt-blue rubber grommet bushings
@@ -513,9 +513,9 @@ def build_intake_manifold(side: float, mats):
         # Arch smoothly upward & slightly outward, then curve inward & converge longitudinally into collector
         pts = [
             (side * px, py + ft * 0.6, cz),
-            (side * (arch_x + 0.002), py + 0.056, cz * 0.80 + tz * 0.20),
-            (side * (arch_x - 0.006), py + 0.118, cz * 0.42 + tz * 0.58),
-            (side * (coll_x + 0.040), coll_y - 0.016, cz * 0.12 + tz * 0.88),
+            (side * (arch_x + 0.002), py + 0.040, cz * 0.80 + tz * 0.20),
+            (side * (arch_x - 0.006), py + 0.088, cz * 0.42 + tz * 0.58),
+            (side * (coll_x + 0.036), coll_y - 0.012, cz * 0.12 + tz * 0.88),
             (side * (coll_x - 0.004), coll_y - 0.002, tz),
         ]
         # Cross-section transitions from tall oval (in Z) to fuller oval entering collector
@@ -547,9 +547,9 @@ def build_intake_manifold(side: float, mats):
         )
         # Molded runner parting-line rib along outer curve
         rib_r_pts = [
-            (side * (px + 0.022), py + ft + 0.012, cz),
-            (side * (arch_x + 0.022), py + 0.072, cz * 0.72 + tz * 0.28),
-            (side * (arch_x + 0.014), py + 0.130, cz * 0.35 + tz * 0.65),
+            (side * (px + 0.020), py + ft + 0.010, cz),
+            (side * (arch_x + 0.020), py + 0.052, cz * 0.72 + tz * 0.28),
+            (side * (arch_x + 0.012), py + 0.096, cz * 0.35 + tz * 0.65),
         ]
         add_superellipse_sweep(
             bm,
@@ -564,15 +564,15 @@ def build_intake_manifold(side: float, mats):
             samples_per_seg=4,
         )
 
-    # Molded harness / sensor clips on outer-front and outer-rear runner shoulders (visible in 03_ref_left & 05_ref_top)
-    add_rbox(bm, 0.011, 0.015, 0.014, 0.003, cmat((side * (arch_x + 0.010), py + 0.068, zs[0] - 0.014), (1, 0, 0), (0, 1, 0)), MAT_COMPOSITE, cuts=2)
-    add_cyl(bm, cp(side * (arch_x + 0.014), py + 0.055, zs[0] - 0.014), cp(side * (arch_x + 0.014), py + 0.088, zs[0] - 0.014), 0.006, 0.005, MAT_DARK_STEEL, nseg=12)
-    add_rbox(bm, 0.010, 0.014, 0.012, 0.003, cmat((side * (arch_x + 0.008), py + 0.095, zs[2] + 0.010), (1, 0, 0), (0, 1, 0)), MAT_COMPOSITE, cuts=2)
+    # Molded harness / sensor clips on outer-front and outer-rear runner shoulders (kept clear of DFI rails!)
+    add_rbox(bm, 0.009, 0.013, 0.012, 0.003, cmat((side * (arch_x + 0.004), py + 0.052, zs[0] - 0.014), (1, 0, 0), (0, 1, 0)), MAT_COMPOSITE, cuts=2)
+    add_cyl(bm, cp(side * (arch_x + 0.006), py + 0.042, zs[0] - 0.014), cp(side * (arch_x + 0.006), py + 0.068, zs[0] - 0.014), 0.0055, 0.0045, MAT_DARK_STEEL, nseg=12)
+    add_rbox(bm, 0.009, 0.012, 0.011, 0.003, cmat((side * (arch_x + 0.004), py + 0.072, zs[2] + 0.010), (1, 0, 0), (0, 1, 0)), MAT_COMPOSITE, cuts=2)
 
     # Small cylindrical mounting standoffs on underside of runners (seen in 06_ref_bottom!)
     for z_boss in ((zs[0] + zs[1]) * 0.5, (zs[1] + zs[2]) * 0.5):
-        add_cyl(bm, cp(side * (px - 0.020), py + 0.045, z_boss), cp(side * (px - 0.020), py + 0.095, z_boss), 0.008, 0.009, MAT_COMPOSITE, nseg=14)
-        add_cyl(bm, cp(side * (px - 0.020), py + 0.043, z_boss), cp(side * (px - 0.020), py + 0.052, z_boss), 0.0035, 0.0035, MAT_CAVITY, nseg=10)
+        add_cyl(bm, cp(side * (px - 0.020), py + 0.036, z_boss), cp(side * (px - 0.020), py + 0.074, z_boss), 0.008, 0.009, MAT_COMPOSITE, nseg=14)
+        add_cyl(bm, cp(side * (px - 0.020), py + 0.034, z_boss), cp(side * (px - 0.020), py + 0.044, z_boss), 0.0035, 0.0035, MAT_CAVITY, nseg=10)
 
     # 3. Sculpted Longitudinal Collector Chamber bridging the 3 runners into distributor coupler
     def deform_collector(x, y, z):
@@ -829,8 +829,23 @@ def build_distributor_throttle(mats):
         cap0=True,
         cap1=True,
     )
-    # Top vacuum line stub on pod
+    # Top vacuum line stub on pod + braided EPDM vacuum switching hose & solenoid valve (sc_991_plenum_installed_01!)
     add_cyl(bm, cp(vx, vy, vz) + vac_axis * 0.016, cp(vx, vy, vz) + vac_axis * 0.032, 0.006, 0.005, MAT_DARK_STEEL, nseg=14)
+    add_tube_c(
+        bm,
+        [
+            cp(vx, vy, vz) + vac_axis * 0.028,
+            cp(vx - 0.032, vy + 0.004, vz + 0.012),
+            cp(-0.048, dy + 0.038, pz + dhz + 0.006),
+            cp(-0.068, dy + 0.024, pz + dhz - 0.008),
+        ],
+        0.0036,
+        mat_idx=MAT_RUBBER,
+        spline=True,
+        nseg=10,
+    )
+    # Dedicated full 991.1 Sound Symposer (`Intake_Sound_Symposer`) taps off the Car-Left (+X) flank
+    # of the corrugated EPDM accordion boot between Airbox & Throttle Body (per real 991.1 cutaway/photo!).
 
     # Twin underside vacuum/resonance ports inside crescent recess (visible in 06_ref_bottom!)
     add_cyl(bm, cp(-0.008, dy - dhy + 0.002, pz + 0.022), cp(-0.008, dy - dhy + 0.014, pz + 0.068), 0.010, 0.010, MAT_COMPOSITE, nseg=16)
@@ -932,6 +947,11 @@ def build_distributor_throttle(mats):
         # Worm-gear screw block on Car-Right flank
         add_rbox(bm, 0.007, 0.007, 0.009, 0.002, cmat((-P["boot_r_in"] - 0.007, tb_y + 0.008, cz_cl), (1, 0, 0), (0, 1, 0)), MAT_HARDWARE, cuts=2)
 
+    # Molded Sound Symposer T-branch bayonet tap collar on Car-Left (+X) flank of corrugated EPDM accordion boot
+    # (between Airbox & Throttle Body at Z=-1.750, Y=tb_y+0.012 -> exact match to real 991.1 cutaway & workbench photo!)
+    add_cyl(bm, cp(0.032, tb_y + 0.012, -1.750), cp(0.056, tb_y + 0.016, -1.744), 0.016, 0.015, MAT_RUBBER, nseg=22)
+    add_cyl(bm, cp(0.048, tb_y + 0.015, -1.746), cp(0.055, tb_y + 0.016, -1.744), 0.0175, 0.0175, MAT_STAINLESS, nseg=22)
+
     return finalize_part("Intake_Distributor_Throttle", bm, mats, sharp_deg=42.0)
 
 
@@ -961,7 +981,7 @@ def build_rear_airbox(mats):
         rear_bulge = 0.010 * (1.0 - 0.45 * uz * uz) * max(0.0, uy)
         top_slope = -0.014 * max(0.0, uy) * max(0.0, uz)
         rear_under_lift = 0.018 * max(0.0, (uy + 0.2) / 1.2) * max(0.0, -uz)
-        front_chin = -0.022 * max(0.0, -uy) * max(0.0, -uz)
+        front_chin = -0.010 * max(0.0, -uy) * max(0.0, -uz)
         return (x, y + rear_bulge, z + top_slope + rear_under_lift + front_chin)
 
     add_deformed_rbox(
@@ -1107,31 +1127,32 @@ def build_rear_airbox(mats):
             cuts=2,
         )
 
-        # Underside structural grid ribs on each wing (transverse + longitudinal matching 06_ref_bottom!)
+        # Underside structural grid ribs on each wing (tucked cleanly flush to clear PADM mounts Y<=0.618!)
         for rx_b in (0.130, 0.168, 0.206, 0.242):
             add_rbox(
                 bm,
                 0.0025,
-                ab_hz * 0.82,
-                0.0055,
+                ab_hz * 0.80,
+                0.0040,
                 0.001,
-                cmat((s * rx_b, ab_y - hy_w - 0.006, ab_z), (1, 0, 0), (0, 1, 0)),
+                cmat((s * rx_b, ab_y - hy_w + 0.006, ab_z), (1, 0, 0), (0, 1, 0)),
                 MAT_COMPOSITE,
                 cuts=2,
             )
         for rz_b in (-0.028, 0.024):
             add_rbox(
                 bm,
-                wing_hx * 0.86,
+                wing_hx * 0.84,
                 0.0025,
-                0.0055,
+                0.0040,
                 0.001,
-                cmat((wing_cx, ab_y - hy_w - 0.006, ab_z + rz_b), (1, 0, 0), (0, 1, 0)),
+                cmat((wing_cx, ab_y - hy_w + 0.006, ab_z + rz_b), (1, 0, 0), (0, 1, 0)),
                 MAT_COMPOSITE,
                 cuts=2,
             )
 
-        # 4. Twin Iconic 4-Pane BRIGHT WHITE Filter Inspection Windows (sloped ~31° sweet-spot matching TOP & REAR!)
+        # 4. Authentic OEM Satin-Black Molded Recessed Filter-Cover Panels & Stainless Torx Cover Screws
+        #    (Matches real 991.1 airbox pm_991_airbox_99111002299_01/_04/_06 — solid PA66 black lid, NO fake white top slabs!)
         wx_c = 0.5 * (P["win_x_in"] + P["win_x_out"])
         wx_h = 0.5 * (P["win_x_out"] - P["win_x_in"])
         wz_c = 0.5 * (P["win_z_front"] + P["win_z_rear"])
@@ -1141,16 +1162,23 @@ def build_rear_airbox(mats):
         win_y = ab_y + hy_w - 0.008
         win_mat = cmat((s * wx_c, win_y, wz_c), (1, 0, 0), win_n)
 
-        # Raised black frame bezel (larger 4-pane window matching 05_ref_top & 01_ref_rear!)
+        # Raised molded black perimeter bezel frame
         add_rbox(bm, wx_h + 0.008, 0.033, 0.010, 0.003, win_mat, MAT_COMPOSITE, cuts=3)
-        # Bright crisp white pleated filter panel inset inside bezel
-        win_face_mat = cmat((s * wx_c, win_y + 0.005 * win_n[1], wz_c + 0.005 * win_n[2]), (1, 0, 0), win_n)
-        add_rbox(bm, wx_h + 0.002, 0.027, 0.006, 0.0015, win_face_mat, MAT_FILTER_WHITE, cuts=3)
-        # 3 crisp vertical black mullion divider bars splitting each white window into 4 iconic panes!
-        for frac in (-0.50, 0.0, 0.50):
+        # Slightly darker recessed satin-black ribbed filter cover panel
+        win_face_mat = cmat((s * wx_c, win_y + 0.004 * win_n[1], wz_c + 0.004 * win_n[2]), (1, 0, 0), win_n)
+        add_rbox(bm, wx_h + 0.001, 0.026, 0.005, 0.0015, win_face_mat, MAT_DARK_STEEL, cuts=3)
+        # 5 crisp molded structural stiffening ribs across the recessed cover panel
+        for frac in (-0.66, -0.33, 0.0, 0.33, 0.66):
             mx = s * (wx_c + frac * wx_h)
             mull_mat = cmat((mx, win_y + 0.007 * win_n[1], wz_c + 0.007 * win_n[2]), (1, 0, 0), win_n)
-            add_rbox(bm, 0.0026, 0.030, 0.006, 0.001, mull_mat, MAT_COMPOSITE, cuts=2)
+            add_rbox(bm, 0.0024, 0.029, 0.0055, 0.001, mull_mat, MAT_COMPOSITE, cuts=2)
+        # 4 bright stainless M6 Torx cover perimeter screws per side (signature OEM detail in pm_991_airbox_99111002299_01!)
+        for fx_sc in (-0.88, 0.88):
+            for fy_sc in (-0.024, 0.024):
+                sc_x = s * (wx_c + fx_sc * wx_h)
+                sc_y = win_y + 0.008 * win_n[1] + fy_sc * math.sin(tilt_rad)
+                sc_z = wz_c + 0.008 * win_n[2] + fy_sc * math.cos(tilt_rad)
+                add_bolt_c(bm, cp(sc_x, sc_y, sc_z), cd(*win_n), size=0.0036, head_h=0.003, shank=0.004, mat_idx=MAT_STAINLESS)
 
         # 5. Twin Iconic Bright COBALT-BLUE Corner Rubber Grommet Bushings (visible top, bottom, rear, front, hero!)
         gx, gz, gr = s * P["grom_x"], P["grom_z"], P["grom_r"]
@@ -1207,11 +1235,16 @@ def build_rear_airbox(mats):
             samples_per_seg=10,
         )
 
-        # Flared rear trumpet mouth rim & deep dark MAT_CAVITY recessed intake opening (angled matching 03_ref_left!)
+        # Flared rear trumpet mouth rim & deep dark MAT_CAVITY recessed intake opening with visible pleated filter depth!
         mouth_mat = cmat((xst, yst - 0.002, zst - 0.002), (1, 0, 0), (0, 0.36, -0.93))
         add_rbox(bm, P["snork_rx_tip"] * 1.10, P["snork_ry_tip"] * 1.10, 0.007, 0.005, mouth_mat, MAT_COMPOSITE, cuts=4)
         cav_mat = cmat((xst, yst - 0.001, zst - 0.006), (1, 0, 0), (0, 0.36, -0.93))
         add_rbox(bm, P["snork_rx_tip"] * 0.88, P["snork_ry_tip"] * 0.78, 0.004, 0.004, cav_mat, MAT_CAVITY, cuts=3)
+        # Recessed pleated crimson-charcoal filter bars glimpsed inside snorkel throat (pm_991_airbox_99111002299_09!)
+        for ip in range(-3, 4):
+            px_p = xst + ip * (P["snork_rx_tip"] * 0.22)
+            p_mat = cmat((px_p, yst - 0.001, zst - 0.0072), (1, 0, 0), (0, 0.36, -0.93))
+            add_rbox(bm, 0.0018, P["snork_ry_tip"] * 0.66, 0.0014, 0.0005, p_mat, MAT_FILTER_WHITE, cuts=1)
 
     return finalize_part("Intake_Airbox_991", bm, mats, sharp_deg=42.0)
 
@@ -1267,6 +1300,50 @@ def main():
     rep = audit_assembly(objs, out_dir=str(round_dir), gap_tol=0.008, symmetry_axis=None)
 
     if mode == "audit":
+        return
+
+    if mode == "fastexport":
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in objs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]
+        bpy.ops.export_scene.gltf(
+            filepath=str(EXPORT_GLB),
+            export_format="GLB",
+            use_selection=True,
+            export_yup=True,
+            export_apply=True,
+            export_normals=True,
+            export_texcoords=True,
+            export_materials="EXPORT",
+            export_image_format="AUTO",
+        )
+        print(f"FASTEXPORT_INTAKE {EXPORT_GLB}")
+        return
+
+    if mode == "bake":
+        from stage3_common import _bake_atlas, gpu_lock
+        with gpu_lock():
+            sec = _bake_atlas(objs, mats, SLUG + "_car", BENCH_DIR / "textures_02_intake_car_v2", res=2048)
+            print(f"BAKED_INTAKE_2K_PBR sec={sec:.2f}")
+        bpy.ops.file.pack_all()
+        bpy.ops.wm.save_as_mainfile(filepath=str(EXPORT_BLEND))
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in objs:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]
+        bpy.ops.export_scene.gltf(
+            filepath=str(EXPORT_GLB),
+            export_format="GLB",
+            use_selection=True,
+            export_yup=True,
+            export_apply=True,
+            export_normals=True,
+            export_texcoords=True,
+            export_materials="EXPORT",
+            export_image_format="AUTO",
+        )
+        print(f"EXPORTED_BAKED_INTAKE {EXPORT_GLB} ({EXPORT_GLB.stat().st_size / (1024 * 1024):.2f} MB)")
         return
 
     if mode in ("fit", "fitfast"):

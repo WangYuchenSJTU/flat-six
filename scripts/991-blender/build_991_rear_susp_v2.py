@@ -680,7 +680,28 @@ def build_subframe_cradle(mats):
             add_bolt_c(bm, end_p + tab_off * 0.5 + V((0, 0, 0.010)), V((0, 0, 1)),
                        size=0.008, head_h=0.005, shank=0.008, mat_idx=MAT_HARDWARE)
 
-    # 1D. Matte-Black Rear Anti-Roll Bar (Sway Bar) + Bushing Clamps + Vertical Drop Links
+    # 1D. Matte-Black Underbody Stamped Rear Cross-Bridge / Shear Strip (PET 501-001 #1!)
+    #     Iconic flat matte-black cross-plate spanning between left & right lower camber bolts (img_056/060/062!)
+    shear_y = P["rear_beam_y"] - 0.017
+    shear_z = P["rear_beam_z"] - 0.002
+    add_rbox(bm, 0.398, 0.0045, 0.032, 0.002,
+             cmat((0.0, shear_y, shear_z), (1, 0, 0), (0, 0, 1)), mat_idx=MAT_BLACK_COAT, cuts=2)
+    # Central forward-pointing aerodynamic shear tab (PET 501-001 #1!)
+    add_rbox(bm, 0.036, 0.0040, 0.048, 0.002,
+             cmat((0.0, shear_y + 0.001, shear_z + 0.044), (1, 0, 0), (0, 0, 1)), mat_idx=MAT_BLACK_COAT, cuts=2)
+    # Recessed mounting bolt washers along black cross-bridge + HUGE eccentric camber adjustment cam-bolts at outer ends (img_062.jpg!)
+    for sx_b in (-0.315, -0.155, 0.155, 0.315):
+        add_cyl(bm, cp(sx_b, shear_y - 0.006, shear_z), cp(sx_b, shear_y + 0.005, shear_z),
+                0.011, 0.011, mat_idx=MAT_HARDWARE, nseg=16)
+        add_bolt_c(bm, cp(sx_b, shear_y - 0.006, shear_z), cd(0, -1, 0), size=0.007, head_h=0.005, shank=0.0, mat_idx=MAT_HARDWARE)
+    for s in (-1.0, 1.0):
+        # Prominent eccentric camber adjustment cam washer & M14 hex bolt on rear face of lower-arm inner clevis (img_062.jpg!)
+        ex_c, ey_c, ez_c = s * P["clev_rl_x"], P["clev_rl_y"], P["clev_rl_z"]
+        add_cyl(bm, cp(ex_c, ey_c, ez_c - 0.031), cp(ex_c, ey_c, ez_c - 0.038),
+                0.021, 0.020, mat_idx=MAT_HARDWARE, nseg=24)
+        add_bolt_c(bm, cp(ex_c, ey_c, ez_c - 0.038), cd(0, 0, -1), size=0.0105, head_h=0.008, shank=0.0, mat_idx=MAT_HARDWARE)
+
+    # 1E. Matte-Black Rear Anti-Roll Bar (Sway Bar) + Sculpted Cast-Alu D-Clamps + Vertical Drop Links
     arb_pts_car = [
         (-P["arb_end_x"],   P["arb_end_y"],   P["arb_end_z"]),
         (-P["arb_end_x"] + 0.032, P["arb_end_y"] + 0.020, P["arb_end_z"] - 0.048),
@@ -697,7 +718,7 @@ def build_subframe_cradle(mats):
     arb_pts_b = [cp(*p) for p in arb_pts_car]
     add_tube_c(bm, arb_pts_b, P["arb_r"], mat_idx=MAT_BLACK_COAT, bend=0.042, spline=False, nseg=18)
 
-    # Sway-bar rubber bushing clamps + steel straps + bolts mounted onto rear subframe towers
+    # Sway-bar rubber split bushings + SCULPTED CAST-ALU D-CLAMP STRAPS (signature bright alu clamp in img_062.jpg!)
     for s in (-1.0, 1.0):
         cx = s * P["arb_clamp_x"]
         cy = P["arb_y_clamp"]
@@ -705,165 +726,234 @@ def build_subframe_cradle(mats):
         # Cast boss extending backward from rear tower to hold sway-bar clamp
         m_pad = cmat((cx, cy, (cz + P["rear_beam_z"]) * 0.5), (1, 0, 0), (0, 0, 1))
         add_rbox(bm, 0.022, 0.034, abs(cz - P["rear_beam_z"]) * 0.52, 0.005, m_pad, mat_idx=MAT_CAST_ALU, cuts=3)
-        # Black rubber D-bushing
-        m_rub = cmat((cx, cy, cz), (1, 0, 0), (0, 0, 1))
-        add_rbox(bm, 0.020, 0.022, 0.020, 0.008, m_rub, mat_idx=MAT_RUBBER, cuts=3)
-        # Dark steel clamp strap wrapping around bushing with top & bottom flange ears + hex bolts
-        m_str = cmat((cx, cy, cz - 0.003), (1, 0, 0), (0, 0, 1))
-        add_rbox(bm, 0.016, 0.034, 0.018, 0.005, m_str, mat_idx=MAT_DARK_STEEL, cuts=3)
-        for dy in (-0.027, 0.027):
-            add_bolt_c(bm, cp(cx, cy + dy, cz - 0.018), cd(0, 0, -1), size=0.0065, head_h=0.006, shank=0.012, mat_idx=MAT_HARDWARE)
+        # Prominent thick black rubber split D-bushing
+        add_cyl(bm, cp(cx - 0.022, cy, cz), cp(cx + 0.022, cy, cz),
+                P["arb_r"] * 1.95, P["arb_r"] * 1.95, mat_idx=MAT_RUBBER, nseg=22)
+        # Sculpted bright cast-aluminum D-clamp saddle wrapping around bushing (matches img_062.jpg!)
+        add_cyl(bm, cp(cx - 0.016, cy, cz), cp(cx + 0.016, cy, cz),
+                P["arb_r"] * 2.38, P["arb_r"] * 2.38, mat_idx=MAT_CAST_ALU, nseg=22)
+        m_str = cmat((cx, cy, cz + 0.008), (1, 0, 0), (0, 0, 1))
+        add_rbox(bm, 0.017, 0.038, 0.014, 0.004, m_str, mat_idx=MAT_CAST_ALU, cuts=3)
+        for dy in (-0.029, 0.029):
+            add_bolt_c(bm, cp(cx, cy + dy, cz - 0.015), cd(0, 0, -1), size=0.0075, head_h=0.006, shank=0.014, mat_idx=MAT_HARDWARE)
 
-        # Vertical Aluminum Sway-Bar Drop Link (End Link) connecting ARB tip up to rear upright/arm!
+        # Vertical Forged Aluminum Sway-Bar Drop Link (End Link) connecting ARB tip up to rear upright (img_136.jpg!)
         ex, ey, ez = s * P["arb_end_x"], P["arb_end_y"], P["arb_end_z"]
-        # Flattened ARB tip eye
         add_cyl(bm, cp(ex - s * 0.008, ey, ez), cp(ex + s * 0.008, ey, ez), 0.016, 0.016, mat_idx=MAT_BLACK_COAT, nseg=14)
-        # Lower ball-joint housing + black rubber boot
         dlx = ex + s * 0.014
-        add_cyl(bm, cp(ex, ey, ez), cp(dlx + s * 0.010, ey, ez), 0.013, 0.013, mat_idx=MAT_RUBBER, nseg=14)
-        add_cyl(bm, cp(dlx, ey - 0.012, ez), cp(dlx, ey + 0.012, ez), 0.013, 0.013, mat_idx=MAT_FORGED_ALU, nseg=16)
-        # Vertical slim silver drop-link rod
-        add_cyl(bm, cp(dlx, ey, ez), cp(dlx, P["droplink_top_y"], ez + 0.022), 0.006, 0.006, mat_idx=MAT_FORGED_ALU, nseg=14)
-        # Upper ball-joint housing + stud reaching into rear upright side boss (guarantees zero gap!)
-        add_cyl(bm, cp(dlx, P["droplink_top_y"] - 0.012, ez + 0.022),
-                cp(dlx, P["droplink_top_y"] + 0.012, ez + 0.022), 0.013, 0.013, mat_idx=MAT_FORGED_ALU, nseg=16)
+        add_cyl(bm, cp(ex, ey, ez), cp(dlx + s * 0.010, ey, ez), 0.013, 0.013, mat_idx=MAT_RUBBER, nseg=16)
+        add_cyl(bm, cp(dlx, ey - 0.013, ez), cp(dlx, ey + 0.013, ez), 0.0135, 0.0135, mat_idx=MAT_FORGED_ALU, nseg=18)
+        add_cyl(bm, cp(dlx, ey, ez), cp(dlx, P["droplink_top_y"], ez + 0.022), 0.0062, 0.0062, mat_idx=MAT_FORGED_ALU, nseg=16)
+        add_cyl(bm, cp(dlx, P["droplink_top_y"] - 0.013, ez + 0.022),
+                cp(dlx, P["droplink_top_y"] + 0.013, ez + 0.022), 0.0135, 0.0135, mat_idx=MAT_FORGED_ALU, nseg=18)
         add_cyl(bm, cp(dlx, P["droplink_top_y"], ez + 0.022),
                 cp(s * (P["up_x"] - 0.020), P["droplink_top_y"], ez + 0.040),
-                0.009, 0.009, mat_idx=MAT_RUBBER, nseg=14)
+                0.0095, 0.0095, mat_idx=MAT_RUBBER, nseg=16)
 
     return finalize_part("Rear_Subframe_Cradle", bm, mats, sharp_deg=40.0)
 
 
 # =============================================================================
-# 2. ONE SIDE 5-LINK ARMS, UPRIGHT, 5-LUG HUB & PASM COILOVER STRUT
+# 2. ONE SIDE AUTHENTIC 991.1 5-LINK ARMS, UPRIGHT, 5-LUG HUB & PASM COILOVER
+#    Matches real BaT photos img_056/058/062/136 & PET 501-001!
 # =============================================================================
 def build_rear_5link_side(side: float, name: str, mats):
     """Build Rear_5Link_Left (side=+1.0) or Rear_5Link_Right (side=-1.0)."""
     s = float(side)
     bm = bmesh.new()
 
+    fl_in  = (s * P["clev_fl_x"], P["clev_fl_y"], P["clev_fl_z"])
+    rl_in  = (s * P["clev_rl_x"], P["clev_rl_y"], P["clev_rl_z"])
+    fl_out = (s * P["up_fl_x"],   P["up_fl_y"],   P["up_fl_z"])
+    rl_out = (s * P["up_rl_x"],   P["up_rl_y"],   P["up_rl_z"])
+
     # -------------------------------------------------------------------------
-    # 2A. Link 1: Large Webbed Forged-Aluminum Lower Wishbone / Triangular A-Arm (9P1505311)
-    #     Two inner bushings at front & rear lower subframe clevises, outer twin ball-joint/clevis
-    #     apexes at lower upright, curved inner arch, central strut saddle, TWO open triangular windows!
+    # 2A. LINK 1: SEAMLESS S-CURVED FORKED LOWER SPRING / CAMBER CONTROL ARM (9P1.505.311, PET #18!)
+    #     Matches img_056.jpg, img_062.jpg, img_136.jpg & 05_suspension_oem_rear_lower_arm_9P1505311.png!
+    #     Built as TWO UNBROKEN FULL-LENGTH forged perimeter rails (front & rear) + recessed forged web
+    #     + smooth sculpted concave U-arch throat -> ZERO seam at fork bifurcation!
     # -------------------------------------------------------------------------
-    fl_in = (s * P["clev_fl_x"], P["clev_fl_y"], P["clev_fl_z"])
-    rl_in = (s * P["clev_rl_x"], P["clev_rl_y"], P["clev_rl_z"])
-    fl_out = (s * P["up_fl_x"],  P["up_fl_y"],   P["up_fl_z"])
-    rl_out = (s * P["up_rl_x"],  P["up_rl_y"],   P["up_rl_z"])
+    # Inner horizontal bushing eye nested in rear subframe clevis (with eccentric camber bolt)
+    add_bushing_eye(bm, rl_in, (0.25 * s, 0, -0.968), r_out=0.027, width=0.042,
+                    mat_housing=MAT_FORGED_ALU, add_bolt=False)
 
-    # Front main forged leg of lower wishbone
-    add_forged_link(
-        bm, fl_in, fl_out,
-        mid_pts_car=[(s * 0.515, 0.232, -1.115)],
-        w=0.034, h=0.028, r_eye0=0.024, r_eye1=0.023, eye_w0=0.042, eye_w1=0.036,
-        axis0=(0.22 * s, 0, 0.975), axis1=(0, 0, 1),
-        mat_idx=MAT_FORGED_ALU, profile="ibeam", bolts=(False, True),
-    )
+    fl_fork_tip = (s * P["up_fl_x"], P["up_fl_y"], P["up_fl_z"] - 0.022)
 
-    # Rear main forged leg of lower wishbone
-    add_forged_link(
-        bm, rl_in, rl_out,
-        mid_pts_car=[(s * 0.525, 0.228, -1.325)],
-        w=0.034, h=0.028, r_eye0=0.024, r_eye1=0.023, eye_w0=0.042, eye_w1=0.036,
-        axis0=(0.25 * s, 0, -0.968), axis1=(0, 0, 1),
-        mat_idx=MAT_FORGED_ALU, profile="ibeam", bolts=(False, True),
-    )
-
-    # Curved inner C-arch bridging front leg & rear leg of lower wishbone (clearly visible in TOP/BOTTOM/HERO!)
-    arch_ctrl = [
-        (s * 0.440, 0.234, -1.080),
-        (s * 0.478, 0.230, -1.148),
-        (s * 0.488, 0.228, -1.212),
-        (s * 0.482, 0.228, -1.280),
-        (s * 0.452, 0.230, -1.358),
+    # Continuous Front-Edge Forged Rail: sweeps unbroken from inner bushing -> S-curve -> front fork prong -> tip!
+    front_rail_ctrl = [
+        (rl_in[0] + s * 0.008, rl_in[1] - 0.002, rl_in[2] + 0.012),
+        (s * 0.434, 0.219, -1.312),
+        (s * 0.484, 0.213, -1.272),
+        (s * 0.526, 0.216, -1.224),
+        (s * 0.562, 0.220, -1.180),
+        (s * 0.600, 0.223, -1.160),
+        fl_fork_tip,
     ]
-    av = catmull([Vector(p) for p in arch_ctrl], samples_per_seg=8)
-    add_profile_sweep(bm, [(v.x, v.y, v.z) for v in av], ibeam_profile(1.0, 1.0, flange=0.28, web=0.40),
-                      scales=[(0.028, 0.024)] * len(av), up_hint_car=(0, 1, 0), mat_idx=MAT_FORGED_ALU)
+    fr_v = catmull([Vector(p) for p in front_rail_ctrl], samples_per_seg=8)
+    fr_path = [(v.x, v.y, v.z) for v in fr_v]
+    nfr = len(fr_path)
+    fr_scales = []
+    for i in range(nfr):
+        u = i / max(1, nfr - 1)
+        # Thicker perimeter bead along stem, tapering cleanly along front prong
+        w_loc = 0.016 * (1.0 - 0.15 * u) + 0.004 * math.exp(-((u - 0.50) / 0.18) ** 2)
+        h_loc = 0.029 * (1.0 - 0.16 * u)
+        fr_scales.append((w_loc, h_loc))
+    add_profile_sweep(bm, fr_path, ibeam_profile(1.0, 1.0, flange=0.34, web=0.46),
+                      scales=fr_scales, up_hint_car=(0, 1, 0), mat_idx=MAT_FORGED_ALU, smooth=True)
 
-    # Central transverse rib across lower wishbone framing the two triangular lightening windows
-    # & carrying the PASM coilover lower clevis saddle!
-    mid_rib = [
-        (s * 0.486, 0.230, -1.212),
-        (s * P["strut_bot_x"], 0.232, -1.212),
-        (s * (P["up_fl_x"] - 0.006), 0.226, -1.212),
+    # Continuous Rear-Edge Forged Rail: sweeps unbroken from inner bushing -> S-curve -> rear fork prong -> rl_out!
+    rear_rail_ctrl = [
+        (rl_in[0] + s * 0.008, rl_in[1] - 0.002, rl_in[2] - 0.012),
+        (s * 0.440, 0.219, -1.334),
+        (s * 0.490, 0.213, -1.298),
+        (s * 0.534, 0.216, -1.274),
+        (s * 0.576, 0.219, -1.280),
+        (s * 0.608, 0.222, -1.278),
+        rl_out,
     ]
-    add_profile_sweep(bm, mid_rib, ibeam_profile(0.034, 0.026, flange=0.28, web=0.42),
-                      up_hint_car=(0, 1, 0), mat_idx=MAT_FORGED_ALU)
+    rr_v = catmull([Vector(p) for p in rear_rail_ctrl], samples_per_seg=8)
+    rr_path = [(v.x, v.y, v.z) for v in rr_v]
+    nrr = len(rr_path)
+    rr_scales = []
+    for i in range(nrr):
+        u = i / max(1, nrr - 1)
+        w_loc = 0.016 * (1.0 - 0.15 * u) + 0.004 * math.exp(-((u - 0.50) / 0.18) ** 2)
+        h_loc = 0.029 * (1.0 - 0.16 * u)
+        rr_scales.append((w_loc, h_loc))
+    add_profile_sweep(bm, rr_path, ibeam_profile(1.0, 1.0, flange=0.34, web=0.46),
+                      scales=rr_scales, up_hint_car=(0, 1, 0), mat_idx=MAT_FORGED_ALU, smooth=True)
 
-    # Outer tie bar connecting front-lower & rear-lower upright eyes
-    add_profile_sweep(bm, [fl_out, (s * P["up_fl_x"], P["up_fl_y"], -1.212), rl_out],
-                      stadium_profile(0.026, 0.024, n=10), up_hint_car=(0, 1, 0), mat_idx=MAT_FORGED_ALU)
+    # Smooth Recessed Central Forged Web Floor bridging front & rear rails along stem up to the U-fork throat!
+    web_ctrl = [
+        (rl_in[0] + s * 0.012, rl_in[1] - 0.002, rl_in[2]),
+        (s * 0.437, 0.219, -1.323),
+        (s * 0.487, 0.213, -1.285),
+        (s * 0.526, 0.216, -1.250),
+    ]
+    wv = catmull([Vector(p) for p in web_ctrl], samples_per_seg=8)
+    w_path = [(v.x, v.y, v.z) for v in wv]
+    nw = len(w_path)
+    # Width flares smoothly toward the fork throat, thin height (9mm) creates crisp recessed pocket shadow!
+    w_scales = [(0.022 + 0.022 * ((i / max(1, nw - 1)) ** 1.6), 0.0095) for i in range(nw)]
+    add_profile_sweep(bm, w_path, stadium_profile(1.0, 1.0, n=10), scales=w_scales,
+                      up_hint_car=(0, 1, 0), mat_idx=MAT_FORGED_ALU, smooth=True)
 
-    # Lower PASM Strut Fork Clevis mounted atop the lower wishbone central saddle!
+    # Smooth Sculpted Concave U-Arch Rim Bead framing the open fork throat (iconic curved U-arch in img_062.jpg!)
+    u_arch_ctrl = [
+        (s * 0.562, 0.220, -1.186),
+        (s * 0.538, 0.217, -1.224),
+        (s * 0.528, 0.216, -1.248),
+        (s * 0.542, 0.217, -1.268),
+        (s * 0.576, 0.219, -1.278),
+    ]
+    uav = catmull([Vector(p) for p in u_arch_ctrl], samples_per_seg=8)
+    add_profile_sweep(bm, [(v.x, v.y, v.z) for v in uav], stadium_profile(1.0, 1.0, n=10),
+                      scales=[(0.014, 0.025)] * len(uav), up_hint_car=(0, 1, 0), mat_idx=MAT_FORGED_ALU, smooth=True)
+
+    # Twin Outer Forged Bushing Eyes on Front & Rear Fork Prongs + Through-Bolts!
+    add_bushing_eye(bm, rl_out, (0, 0, 1), r_out=0.022, width=0.036, mat_housing=MAT_FORGED_ALU, add_bolt=True)
+    add_bushing_eye(bm, fl_fork_tip, (0, 0, 1), r_out=0.020, width=0.032, mat_housing=MAT_FORGED_ALU, add_bolt=True)
+
+    # Forged PASM Lower Strut Saddle Clevis rising cleanly from front fork shoulder to exact BIW-aligned strut_bot!
+    add_profile_sweep(
+        bm,
+        [(s * 0.548, 0.220, -1.186), (s * P["strut_bot_x"], P["strut_bot_y"] - 0.024, P["strut_bot_z"])],
+        ibeam_profile(0.032, 0.026, flange=0.28, web=0.42), up_hint_car=(1, 0, 0), mat_idx=MAT_FORGED_ALU,
+    )
     add_clevis_bracket(
         bm,
         (s * P["strut_bot_x"], P["strut_bot_y"], P["strut_bot_z"]),
         (0, 0, 1),
         (0, -1, 0),
-        r_ear=0.023, gap=0.036, ear_t=0.010, depth=0.048, mat_idx=MAT_FORGED_ALU, add_bolt=True,
+        r_ear=0.022, gap=0.036, ear_t=0.010, depth=0.044, mat_idx=MAT_FORGED_ALU, add_bolt=True,
     )
 
     # -------------------------------------------------------------------------
-    # 2B. Link 2: Front-Upper Curved Forged Camber/Control Arm (9P1505397A)
+    # 2B. LINK 2: CURVED FRONT-LOWER FORGED TRAILING / DIAGONAL TRACK ARM (9P1.505.223.B, PET #15!)
+    #     Matches pm_991_rear_lower_arm_01/02.jpg, img_058.jpg, img_062.jpg & img_136.jpg!
+    #     Sculpted banana-curved forged I-beam + clipped matte-black ribbed aero stone-deflector shield!
+    # -------------------------------------------------------------------------
+    add_forged_link(
+        bm, fl_in, fl_out,
+        mid_pts_car=[
+            (s * 0.452, 0.228, -1.036),
+            (s * 0.542, 0.219, -1.076),
+        ],
+        w=0.030, h=0.025, r_eye0=0.024, r_eye1=0.022, eye_w0=0.042, eye_w1=0.036,
+        axis0=(0.22 * s, 0, 0.975), axis1=(0, 0, 1),
+        mat_idx=MAT_FORGED_ALU, profile="ibeam", bolts=(False, True),
+    )
+
+    # Iconic Matte-Black Ribbed Aero Stone-Deflector / Underbody Air Guide clipped onto Link 2 (PET #16, pm_991_rear_lower_arm_01.jpg!)
+    aero_ctrl = [
+        (s * 0.456, 0.208, -1.012),
+        (s * 0.512, 0.200, -1.038),
+        (s * 0.568, 0.200, -1.072),
+        (s * 0.606, 0.208, -1.106),
+    ]
+    av_aero = catmull([Vector(p) for p in aero_ctrl], samples_per_seg=6)
+    aero_path = [(v.x, v.y, v.z) for v in av_aero]
+    na = len(aero_path)
+    aero_scales = [(0.044 * (0.65 + 0.45 * math.sin(math.pi * i / max(1, na - 1))), 0.007) for i in range(na)]
+    add_profile_sweep(bm, aero_path, stadium_profile(1.0, 1.0, n=8), scales=aero_scales,
+                      up_hint_car=(0.0, 0.88, -0.48), mat_idx=MAT_COMPOSITE, smooth=False)
+    # Twin molded black clip straps wrapping around the forged trailing arm (exact detail in pm_991_rear_lower_arm_01.jpg!)
+    for cx_s, cy_s, cz_s in ((0.478, 0.224, -1.046), (0.556, 0.220, -1.084)):
+        add_rbox(bm, 0.009, 0.020, 0.022, 0.0025,
+                 cmat((s * cx_s, cy_s - 0.003, cz_s), (s * 0.86, 0.0, -0.51), (0.0, 1.0, 0.0)),
+                 mat_idx=MAT_COMPOSITE, cuts=2)
+
+    # -------------------------------------------------------------------------
+    # 2C. LINK 3: FRONT-UPPER CURVED FORGED GUIDE / CAMBER ARM (9P1.505.323, PET #10!)
     # -------------------------------------------------------------------------
     fu_in = (s * P["clev_fu_x"], P["clev_fu_y"], P["clev_fu_z"])
     fu_out = (s * P["up_fu_x"],  P["up_fu_y"],   P["up_fu_z"])
     add_forged_link(
         bm, fu_in, fu_out,
         mid_pts_car=[
-            (s * 0.468, 0.398, -1.078),
-            (s * 0.562, 0.422, -1.116),
+            (s * 0.468, 0.400, -1.074),
+            (s * 0.562, 0.424, -1.114),
         ],
-        w=0.032, h=0.026, r_eye0=0.024, r_eye1=0.024, eye_w0=0.040, eye_w1=0.036,
+        w=0.030, h=0.024, r_eye0=0.024, r_eye1=0.024, eye_w0=0.040, eye_w1=0.036,
         axis0=(0.22 * s, 0, 0.975), axis1=(0, 0, 1),
         mat_idx=MAT_FORGED_ALU, profile="ibeam", bolts=(False, True),
     )
 
     # -------------------------------------------------------------------------
-    # 2C. Link 3: Rear-Upper Curved Forged Guide/Camber Arm (bows cleanly behind PASM strut!)
+    # 2D. LINK 4: REAR-UPPER SCULPTED FORGED CAMBER DOGBONE LINK (9P1.505.397.A, PET #9!)
+    #     Matches 05_suspension_oem_rear_upper_arm_9P1505397A.png!
     # -------------------------------------------------------------------------
     ru_in = (s * P["clev_ru_x"], P["clev_ru_y"], P["clev_ru_z"])
     ru_out = (s * P["up_ru_x"],  P["up_ru_y"],   P["up_ru_z"])
     add_forged_link(
         bm, ru_in, ru_out,
         mid_pts_car=[
-            (s * 0.482, 0.402, -1.365),
-            (s * 0.568, 0.426, -1.322),
+            (s * 0.480, 0.404, -1.348),
+            (s * 0.568, 0.426, -1.312),
         ],
-        w=0.032, h=0.026, r_eye0=0.024, r_eye1=0.024, eye_w0=0.038, eye_w1=0.036,
+        w=0.030, h=0.024, r_eye0=0.024, r_eye1=0.024, eye_w0=0.038, eye_w1=0.036,
         axis0=(0.25 * s, 0, -0.968), axis1=(0, 0, 1),
         mat_idx=MAT_FORGED_ALU, profile="ibeam", bolts=(False, True),
     )
 
     # -------------------------------------------------------------------------
-    # 2D. Link 4: Adjustable Toe Tie-Rod Link (slim steel/alu turnbuckle with black jam nuts!)
+    # 2E. LINK 5: MID-FRONT FORGED ALUMINUM TOE CONTROL ARM (9P1.505.425, PET #30!)
+    #     Replaces generic tie-rod with real Porsche forged I-beam toe link + eccentric cam bolt (img_062.jpg!)
     # -------------------------------------------------------------------------
     toe_in = (s * P["clev_toe_x"], P["clev_toe_y"], P["clev_toe_z"])
     toe_out = (s * P["up_toe_x"],  P["up_toe_y"],   P["up_toe_z"])
-    add_cyl(bm, cp(*toe_in), cp(*toe_out), 0.008, 0.008, mat_idx=MAT_STAINLESS, nseg=14)
-    # Central hex turnbuckle sleeve + twin black jam nuts / boots (visible in BOTTOM & LEFT!)
-    tm = tuple((a + b) * 0.5 for a, b in zip(toe_in, toe_out))
-    tdir = (cp(*toe_out) - cp(*toe_in)).normalized()
-    add_cyl(bm, cp(*tm) - tdir * 0.036, cp(*tm) + tdir * 0.036, 0.0115, 0.0115, mat_idx=MAT_HARDWARE, nseg=6)
-    for off in (-0.042, 0.042):
-        add_cyl(bm, cp(*tm) + tdir * (off - 0.007), cp(*tm) + tdir * (off + 0.007), 0.013, 0.013, mat_idx=MAT_RUBBER, nseg=12)
-    add_bushing_eye(bm, toe_in, (0, 0, 1), 0.015, 0.024, mat_housing=MAT_FORGED_ALU, add_bolt=False)
-    add_bushing_eye(bm, toe_out, (0, 0, 1), 0.015, 0.024, mat_housing=MAT_FORGED_ALU, add_bolt=True)
-
-    # -------------------------------------------------------------------------
-    # 2E. Link 5: Lower-Rear Forged Camber/Track Link (sits just beneath rear upper arm)
-    # -------------------------------------------------------------------------
-    tr_in = (s * (P["clev_rl_x"] + 0.010), P["clev_rl_y"] + 0.030, P["clev_rl_z"] + 0.015)
-    tr_out = (s * (P["up_rl_x"] - 0.004),  P["up_rl_y"] + 0.036,   P["up_rl_z"] - 0.008)
     add_forged_link(
-        bm, tr_in, tr_out,
-        mid_pts_car=[(s * 0.525, 0.256, -1.320)],
-        w=0.020, h=0.016, r_eye0=0.017, r_eye1=0.017, eye_w0=0.026, eye_w1=0.026,
+        bm, toe_in, toe_out,
+        mid_pts_car=[(s * 0.522, P["clev_toe_y"] + 0.002, P["clev_toe_z"] - 0.008)],
+        w=0.022, h=0.018, r_eye0=0.019, r_eye1=0.019, eye_w0=0.026, eye_w1=0.026,
         axis0=(0, 0, 1), axis1=(0, 0, 1),
-        mat_idx=MAT_FORGED_ALU, profile="stadium", bolts=(True, True),
+        mat_idx=MAT_FORGED_ALU, profile="ibeam", bolts=(False, True),
     )
+    # Eccentric toe-adjustment cam washer on inner toe clevis
+    add_cyl(bm, cp(toe_in[0], toe_in[1], toe_in[2] - 0.021), cp(toe_in[0], toe_in[1], toe_in[2] - 0.027),
+            0.016, 0.015, mat_idx=MAT_HARDWARE, nseg=20)
+    add_bolt_c(bm, cp(toe_in[0], toe_in[1], toe_in[2] - 0.027), cd(0, 0, -1), size=0.0085, head_h=0.006, shank=0.0, mat_idx=MAT_HARDWARE)
 
     # -------------------------------------------------------------------------
     # 2F. Sculpted Cast-Aluminum Rear Upright / Wheel Carrier (99133111103)
@@ -1021,24 +1111,28 @@ def build_rear_5link_side(side: float, name: str, mats):
     # Neck joining lower eye to main silver aluminum PASM damper tube
     add_cyl(bm, sb + saxn * 0.014, sb + saxn * 0.045, 0.017, P["damper_r"] * 0.92, mat_idx=MAT_FORGED_ALU, nseg=24)
 
-    # Main silver satin-aluminum PASM damper tube (with threaded preload collar & stepped lower spring perch)
+    # Main dark satin-charcoal anodized PASM damper tube (matches img_062.jpg contrast against bright alu fork!)
     u_perch = P["perch_u"]
     u_top_sp = P["spring_top_u"]
-    damper_prof = [
+    damper_body_prof = [
         (P["damper_r"] * 0.92, 0.042),
         (P["damper_r"],        0.052),
         (P["damper_r"],        sL * u_perch - 0.028),
-        (P["damper_r"] + 0.004, sL * u_perch - 0.024),
-        (P["damper_r"] + 0.004, sL * u_perch - 0.016),
-        (P["damper_r"] + 0.002, sL * u_perch - 0.014),
-        (P["damper_r"] + 0.006, sL * u_perch - 0.008),
+        (P["damper_r"] * 0.88, sL * (u_perch + 0.05)),
+    ]
+    add_lathe_c(bm, damper_body_prof, sb, saxn, mat_idx=MAT_DARK_STEEL, nseg=32, cap0=True, cap1=True)
+    # Machined silver aluminum threaded preload collar & stepped lower spring perch!
+    perch_prof = [
+        (P["damper_r"] + 0.004,      sL * u_perch - 0.024),
+        (P["damper_r"] + 0.004,      sL * u_perch - 0.016),
+        (P["damper_r"] + 0.002,      sL * u_perch - 0.014),
+        (P["damper_r"] + 0.006,      sL * u_perch - 0.008),
         (P["spring_coil_r"] + 0.006, sL * u_perch - 0.002),
         (P["spring_coil_r"] + 0.007, sL * u_perch + 0.008),
         (P["spring_coil_r"] + 0.001, sL * u_perch + 0.012),
-        (P["damper_r"] + 0.002, sL * u_perch + 0.014),
-        (P["damper_r"] * 0.85, sL * (u_perch + 0.06)),
+        (P["damper_r"] + 0.002,      sL * u_perch + 0.014),
     ]
-    add_lathe_c(bm, damper_prof, sb, saxn, mat_idx=MAT_FORGED_ALU, nseg=32, cap0=True, cap1=True)
+    add_lathe_c(bm, perch_prof, sb, saxn, mat_idx=MAT_FORGED_ALU, nseg=32, cap0=True, cap1=True)
     # PASM electronic damper valve boss & cable stub near lower damper base (authentic OEM micro-detail!)
     pasm_v = sb + saxn * 0.095 + cd(-s * 0.6, 0.0, -0.8) * (P["damper_r"] * 0.85)
     add_cyl(bm, pasm_v, pasm_v + cd(-s * 0.6, 0.0, -0.8) * 0.022, 0.011, 0.009, mat_idx=MAT_DARK_STEEL, nseg=14)

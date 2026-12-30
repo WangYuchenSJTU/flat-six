@@ -104,23 +104,23 @@ P = dict(
     fly_z_rear=ENG_Z0 - 0.022,
     fly_z_front=ENG_Z0 - 0.004,  # -1.424 (pilot flange ends at -1.417 -> 3mm clear of PDK -1.414!)
     fly_teeth=90,
-    # Starter motor on Car Right (-X), upper-front next to bellhousing
-    starter_x=-0.124,
-    starter_y=0.484,
-    starter_z0=ENG_Z0 - 0.036,   # Solenoid & brass studs stay strictly behind PDK (-1.414)!
-    starter_z1=ENG_Z0 - 0.118,
-    starter_r=0.032,
-    sol_x=-0.146,
+    # Starter motor on Car Right (-X), upper-front 2-o'clock shoulder of bellhousing (clearly visible in 02_ref_front, 0 clash vs intake!)
+    starter_x=-0.132,
+    starter_y=0.476,
+    starter_z0=ENG_Z0 - 0.010,   # -1.430 (16mm clear behind PDK -1.414, fully visible in front view!)
+    starter_z1=ENG_Z0 - 0.110,
+    starter_r=0.031,
+    sol_x=-0.100,
     sol_y=0.514,
-    sol_r=0.019,
-    # Finned lower oil sump pan (REAR HALF ONLY! Compact width clears exhaust headers!)
+    sol_r=0.021,
+    # Finned lower oil sump pan (REAR HALF ONLY! Deeply rounded corners + shallow longitudinal fins!)
     sump_hx=0.122,
     sump_z_rear=-1.816,
     sump_z_front=-1.558,
     sump_y_top=0.244,
     sump_y_flange=0.208,
     sump_y_bot=0.150,
-    sump_n_fins=21,
+    sump_n_fins=23,
     # Rear timing cover plate
     timing_z_front=-1.776,
     timing_z_rear=-1.812,
@@ -128,9 +128,10 @@ P = dict(
     timing_y_lo=0.230,
     timing_y_hi=0.496,
     # Cylinder banks (left = +X, right = -X; exact 388 mm real 9A1 bank length around 118 mm bore pitch!)
+    # head_y_lo=0.278 aligns exhaust ports flush with lower valve-cover tangent (Y_car=0.302m -> authentic 110mm header drop!)
     head_x_in=0.122,
     head_x_out=0.281,
-    head_y_lo=0.254,
+    head_y_lo=0.278,
     head_y_hi=0.478,
     head_z_front=-1.386,
     head_z_rear=-1.774,
@@ -143,22 +144,22 @@ P = dict(
     vc_z_front=-1.388,
     vc_z_rear=-1.776,
     coil_x_tip=0.351,        # total width ~706 mm!
-    # Fuel rail & injectors (tucked cleanly under intake manifold runners)
+    # Fuel rail & injectors (compact OEM height & length matching 03_ref_left & 02_ref_front!)
     rail_x=0.268,
-    rail_y=0.524,
-    rail_r=0.011,
-    rail_z_front=-1.425,
-    rail_z_rear=-1.740,
+    rail_y=0.506,
+    rail_r=0.0105,
+    rail_z_front=-1.436,
+    rail_z_rear=-1.724,
     # Belt drive pulley plane (rear of timing cover -> rearmost crank damper at Z = -1.874!)
     belt_z=-1.844,
-    # Pulley centers (X in Car Space: +X=Left, -X=Right; Y=Up) & radii
+    # Pulley centers (X in Car Space: +X=Left, -X=Right; Y=Up) & radii — matches 01_ref_rear.png spacing!
     p_crank=(-0.012, 0.346, 0.075),   # central dark-steel/bronze 6-hole harmonic damper
-    p_wp=(0.002, 0.498, 0.057),       # upper-center black 3-bolt water pump pulley
-    p_alt=(0.114, 0.488, 0.032),      # upper-left (+X) alternator pulley (clears rear-left intake runner!)
-    p_idler=(-0.122, 0.482, 0.043),   # upper-right (-X) black idler pulley
+    p_wp=(0.002, 0.478, 0.050),       # upper-center black 3-bolt water pump pulley (clear gap below carrier beam!)
+    p_alt=(0.114, 0.492, 0.032),      # upper-left (+X) alternator pulley tucked cleanly under left carrier arch
+    p_idler=(-0.122, 0.472, 0.043),   # upper-right (-X) black idler pulley
     p_ac=(-0.171, 0.368, 0.060),      # lower-right (-X) A/C compressor clutch pulley
     p_lo=(0.098, 0.264, 0.056),       # lower-left (+X) deeply domed smooth black pulley
-    p_ten=(0.066, 0.412, 0.031),      # center-left (+X) ribbed tensioner pulley
+    p_ten=(0.066, 0.408, 0.031),      # center-left (+X) ribbed tensioner pulley
     # Alternator housing (+X) — tucked behind rear intake port Z=-1.737 for 0 interference!
     alt_r=0.050,
     alt_z_front=-1.738,
@@ -169,7 +170,7 @@ P = dict(
     ac_z_rear=-1.816,
     # Arched truss rear engine carrier + twin PADM mounts — LOCKED TO BIW WM 5X00IN Z = -1.800!
     carrier_z=-1.800,
-    carrier_y_top=0.556,
+    carrier_y_top=0.560,
     carrier_y_arch=0.506,
     carrier_arch_x=0.198,
     padm_x=0.288,
@@ -194,6 +195,32 @@ def add_box_car(bm, cx, cy, cz, hx, hy, hz, r=0.004, mat_idx=MAT_CAST_ALU, cuts=
     """Axis-aligned rounded box in Car Space (hx along X, hy along Y_up, hz along Z_fwd)."""
     # In cmat((cx,cy,cz), (1,0,0), (0,1,0)): local X=car X, local Z=car Y_up, local Y=z x x = car -Z_fwd
     add_rbox(bm, hx, hz, hy, r, cmat((cx, cy, cz), (1, 0, 0), (0, 1, 0)), mat_idx, cuts=cuts)
+
+
+def add_rrect_prism_y(bm, cx, cz, hx, hz, cr, y0, y1, mat_idx=MAT_CAST_ALU, seg_corner=6):
+    """Vertical prism with deeply rounded XZ plan corners (authentic organic Porsche cast sump & pads!)."""
+    cr = min(cr, hx * 0.85, hz * 0.85)
+    pts_xz = []
+    corners = [
+        (cx + hx - cr, cz + hz - cr, 0.0, 0.5 * math.pi),
+        (cx - hx + cr, cz + hz - cr, 0.5 * math.pi, math.pi),
+        (cx - hx + cr, cz - hz + cr, math.pi, 1.5 * math.pi),
+        (cx + hx - cr, cz - hz + cr, 1.5 * math.pi, 2.0 * math.pi),
+    ]
+    for ccx, ccz, a0, a1 in corners:
+        for k in range(seg_corner + 1):
+            a = a0 + (a1 - a0) * (k / seg_corner)
+            pts_xz.append((ccx + cr * math.cos(a), ccz + cr * math.sin(a)))
+    old_f = set(bm.faces)
+    v_bot = [bm.verts.new(cp(x, y0, z)) for (x, z) in pts_xz]
+    v_top = [bm.verts.new(cp(x, y1, z)) for (x, z) in pts_xz]
+    n = len(pts_xz)
+    for k in range(n):
+        kn = (k + 1) % n
+        bm.faces.new((v_bot[k], v_bot[kn], v_top[kn], v_top[k]))
+    bm.faces.new(list(reversed(v_bot)))
+    bm.faces.new(v_top)
+    _tag_new(bm, old_f, mat_idx, smooth=True)
 
 
 def add_prism_car(bm, pts_xy_car, z0_car, z1_car, mat_idx=MAT_CAST_ALU, smooth=False):
@@ -423,47 +450,55 @@ def build_crankcase_sump(mats):
     zc = 0.5 * (P["cc_z_front"] + P["cc_z_rear"])
     hz = 0.5 * (P["cc_z_front"] - P["cc_z_rear"])
 
-    # 1A. Vertically-split two-piece aluminum crankcase block
+    # 1A. Vertically-split sculpted cylindrical-barrel aluminum crankcase (matches 05_ref_top & 06_ref_bottom!)
+    # Central arched crankshaft barrel spine (curved cylindrical top & bottom instead of flat shoebox!)
+    add_cyl(bm, cp(0.0, yc, P["cc_z_rear"]), cp(0.0, yc, P["cc_z_front"]), 0.088, 0.088, MAT_CAST_ALU, nseg=36)
+    # Recessed lower crankcase skirt connecting central barrel cleanly into sump flange & cylinder banks
+    add_box_car(bm, 0.0, yc - 0.012, zc, P["cc_hx"] * 0.94, hy * 0.80, hz * 0.96, r=0.018, mat_idx=MAT_CAST_ALU, cuts=5)
+    # 3 Sculpted cylinder-barrel saddle lobes per side (creating organic undulating crankcase waist between bores!)
     for s in (-1.0, 1.0):
-        # Main half-case
-        add_box_car(bm, s * (P["cc_hx"] * 0.52), yc, zc, P["cc_hx"] * 0.52, hy, hz, r=0.014, mat_idx=MAT_CAST_ALU, cuts=5)
-        # Upper rounded barrel shoulder blending toward cylinder banks
-        add_box_car(bm, s * 0.118, yc + 0.015, zc, 0.036, hy * 0.80, hz * 0.94, r=0.012, mat_idx=MAT_CAST_ALU, cuts=3)
-        # Lower crankcase web shoulders (shallow under front half!)
-        add_box_car(bm, s * 0.105, P["cc_y_lo"] + 0.025, zc, 0.044, 0.030, hz * 0.96, r=0.008, mat_idx=MAT_CAST_ALU, cuts=3)
+        for cz_b in CYL_ZS:
+            add_cyl(bm, cp(s * 0.042, yc + 0.012, cz_b), cp(s * 0.132, yc + 0.012, cz_b), 0.070, 0.066, MAT_CAST_ALU, nseg=26)
+            # Smooth upper barrel transition fillet & lower bearing-web shoulder (zero dark trench on top deck!)
+            add_box_car(bm, s * 0.088, P["cc_y_hi"] - 0.020, cz_b, 0.046, 0.022, 0.048, r=0.012, mat_idx=MAT_CAST_ALU, cuts=3)
+            add_box_car(bm, s * 0.088, P["cc_y_lo"] + 0.030, cz_b, 0.046, 0.028, 0.048, r=0.010, mat_idx=MAT_CAST_ALU, cuts=3)
+        # Continuous oil-gallery / water-jacket cast deck shoulder stepping smoothly between spine and intake ports
+        add_box_car(bm, s * 0.092, P["cc_y_hi"] - 0.022, zc, 0.040, 0.020, hz * 0.94, r=0.008, mat_idx=MAT_CAST_ALU, cuts=3)
 
-    # Central vertical split-seam flange ridge (top & bottom spine)
-    add_box_car(bm, 0.0, yc + 0.003, zc, P["seam_hx"], hy + 0.008, hz + 0.004, r=0.003, mat_idx=MAT_CAST_ALU, cuts=3)
+    # Central vertical split-seam machined spine ridge (top & bottom, sleek narrow 9.5mm half-width matching 05_ref_top!)
+    add_box_car(bm, 0.0, yc + 0.002, zc, 0.0095, hy + 0.007, hz + 0.003, r=0.0025, mat_idx=MAT_FORGED_ALU, cuts=3)
+    # Crisp cast centerline split groove along top spine
+    add_box_car(bm, 0.0, P["cc_y_hi"] + 0.008, zc, 0.0014, 0.0015, hz, r=0.0005, mat_idx=MAT_CAVITY, cuts=1)
 
-    # 6 Main bearing transverse stiffening ribs & twin through-bolt bosses (parametric along crankcase!)
-    rib_zs = [P["cc_z_rear"] + 0.048 + (P["cc_z_front"] - P["cc_z_rear"] - 0.096) * (i / 5.0) for i in range(6)]
+    # 5 Sculpted main-bearing teardrop bolt-boss ribs & twin M8 through-bolt lugs (matches 05_ref_top & 06_ref_bottom!)
+    rib_zs = [P["cc_z_rear"] + 0.068 + (P["cc_z_front"] - P["cc_z_rear"] - 0.136) * (i / 4.0) for i in range(5)]
     for idx, rz in enumerate(rib_zs):
-        # Top transverse sculpted rounded rib & bolt pair (prominent in 05_ref_top.png!)
-        add_box_car(bm, 0.0, P["cc_y_hi"] - 0.005, rz, P["cc_hx"] * 0.88, 0.011, 0.012, r=0.005, mat_idx=MAT_CAST_ALU, cuts=2)
+        # Tapered cast main-bearing transverse arch web flanking spine (curved teardrop lugs, NOT thin pencil sticks!)
         for s in (-1.0, 1.0):
-            # Bolt boss pad along central spine
-            add_cyl(bm, cp(s * 0.022, P["cc_y_hi"] - 0.014, rz), cp(s * 0.022, P["cc_y_hi"] + 0.009, rz), 0.009, 0.008, MAT_CAST_ALU, nseg=14)
-            add_bolt_c(bm, cp(s * 0.022, P["cc_y_hi"] + 0.008, rz), cd(0, 1, 0), size=0.005, head_h=0.0045, shank=0.010, mat_idx=MAT_HARDWARE)
-            # Outer barrel tie-bolt boss
-            if 1 <= idx <= 4:
-                add_cyl(bm, cp(s * 0.108, P["cc_y_hi"] - 0.018, rz), cp(s * 0.108, P["cc_y_hi"] + 0.005, rz), 0.0105, 0.0095, MAT_CAST_ALU, nseg=14)
-                add_bolt_c(bm, cp(s * 0.108, P["cc_y_hi"] + 0.004, rz), cd(0, 1, 0), size=0.0046, head_h=0.004, shank=0.008, mat_idx=MAT_HARDWARE)
-        # Bottom transverse rib & bolt pair (visible on front half in 06_ref_bottom.png!)
-        if rz > P["sump_z_front"] - 0.02:
-            add_box_car(bm, 0.0, P["cc_y_lo"] + 0.005, rz, P["cc_hx"] * 0.88, 0.010, 0.011, r=0.005, mat_idx=MAT_CAST_ALU, cuts=2)
+            # Sculpted cast lug flaring smoothly from central split seam across the barrel shoulder
+            add_cyl(bm, cp(s * 0.008, P["cc_y_hi"] - 0.010, rz), cp(s * 0.092, P["cc_y_hi"] - 0.014, rz), 0.016, 0.011, MAT_CAST_ALU, nseg=16)
+            # Central spine M8 hex through-bolt boss & flanged bolt head
+            add_cyl(bm, cp(s * 0.021, P["cc_y_hi"] - 0.016, rz), cp(s * 0.021, P["cc_y_hi"] + 0.006, rz), 0.0105, 0.0095, MAT_FORGED_ALU, nseg=16)
+            add_bolt_c(bm, cp(s * 0.021, P["cc_y_hi"] + 0.005, rz), cd(0, 1, 0), size=0.0052, head_h=0.0045, shank=0.0, mat_idx=MAT_HARDWARE)
+            # Outer barrel tie-bolt boss pocket (flush with barrel shoulder per 05_ref_top!)
+            add_cyl(bm, cp(s * 0.104, P["cc_y_hi"] - 0.022, rz), cp(s * 0.104, P["cc_y_hi"] - 0.002, rz), 0.011, 0.010, MAT_FORGED_ALU, nseg=14)
+            add_cyl(bm, cp(s * 0.104, P["cc_y_hi"] - 0.006, rz), cp(s * 0.104, P["cc_y_hi"] - 0.0005, rz), 0.0045, 0.0045, MAT_CAVITY, nseg=10)
+        # Bottom sculpted bearing-cap teardrop lugs & bolts on front half ahead of sump (matches 06_ref_bottom!)
+        if rz > P["sump_z_front"] - 0.015:
             for s in (-1.0, 1.0):
-                add_cyl(bm, cp(s * 0.022, P["cc_y_lo"] + 0.014, rz), cp(s * 0.022, P["cc_y_lo"] - 0.007, rz), 0.0085, 0.0075, MAT_CAST_ALU, nseg=14)
-                add_bolt_c(bm, cp(s * 0.022, P["cc_y_lo"] - 0.006, rz), cd(0, -1, 0), size=0.0048, head_h=0.004, shank=0.008, mat_idx=MAT_HARDWARE)
+                add_cyl(bm, cp(s * 0.008, P["cc_y_lo"] + 0.014, rz), cp(s * 0.068, P["cc_y_lo"] + 0.022, rz), 0.015, 0.0095, MAT_CAST_ALU, nseg=16)
+                add_cyl(bm, cp(s * 0.021, P["cc_y_lo"] + 0.018, rz), cp(s * 0.021, P["cc_y_lo"] - 0.005, rz), 0.010, 0.009, MAT_FORGED_ALU, nseg=16)
+                add_bolt_c(bm, cp(s * 0.021, P["cc_y_lo"] - 0.004, rz), cd(0, -1, 0), size=0.0050, head_h=0.004, shank=0.0, mat_idx=MAT_HARDWARE)
 
-    # Top crankcase oil console / breather boss pads (parametric along crankcase)
+    # Top crankcase oil-console / breather machined boss pads + recessed gallery ports (05_ref_top.png!)
     for bx, bz, br in [
-        (0.068, P["cc_z_front"] - 0.044, 0.014),
-        (-0.025, P["cc_z_rear"] + 0.082, 0.013),
-        (-0.065, P["cc_z_rear"] + 0.086, 0.013),
-        (-0.072, P["cc_z_rear"] + 0.036, 0.012),
+        (0.066, P["cc_z_front"] - 0.044, 0.013),
+        (-0.025, P["cc_z_rear"] + 0.095, 0.012),
+        (-0.064, P["cc_z_rear"] + 0.098, 0.012),
+        (-0.072, P["cc_z_rear"] + 0.046, 0.011),
     ]:
-        add_cyl(bm, cp(bx, P["cc_y_hi"] - 0.010, bz), cp(bx, P["cc_y_hi"] + 0.014, bz), br, br * 0.92, MAT_FORGED_ALU, nseg=18)
-        add_cyl(bm, cp(bx, P["cc_y_hi"] + 0.005, bz), cp(bx, P["cc_y_hi"] + 0.016, bz), br * 0.45, br * 0.45, MAT_CAVITY, nseg=14)
+        add_cyl(bm, cp(bx, P["cc_y_hi"] - 0.018, bz), cp(bx, P["cc_y_hi"] + 0.008, bz), br, br * 0.92, MAT_FORGED_ALU, nseg=18)
+        add_cyl(bm, cp(bx, P["cc_y_hi"] + 0.002, bz), cp(bx, P["cc_y_hi"] + 0.0095, bz), br * 0.48, br * 0.48, MAT_CAVITY, nseg=14)
 
     # 1B. Front Circular Bellhousing Flange + Gussets + Toothed Flywheel & 6-Hole Flexplate (ENG_Z0 = -1.420)
     byc = P["bell_yc"]
@@ -559,60 +594,117 @@ def build_crankcase_sump(mats):
     # Lower bellhousing cast reinforcement foot (fills bottom-front lip in left/right refs!)
     add_box_car(bm, 0.0, byc - P["bell_r_out"] + 0.006, ENG_Z0 - 0.018, 0.068, 0.014, 0.022, r=0.005, mat_idx=MAT_CAST_ALU, cuts=2)
 
-    # 1C. Starter Motor & Solenoid on Car Right (-X), Upper Front next to Bellhousing
+    # 1C. Starter Motor & Diagonal Piggyback Solenoid on Car Right (-X), Upper-Front 2-o'clock Bellhousing Shoulder!
+    #     Matches 02_ref_front.png (clearly visible round end-cap + 4 radial bolts + diagonal solenoid & twin brass studs!)
     sx, sy = P["starter_x"], P["starter_y"]
-    add_cyl(bm, cp(sx, sy, P["starter_z1"]), cp(sx, sy, P["starter_z0"]), P["starter_r"], P["starter_r"] * 0.96, MAT_CAST_ALU, nseg=24)
-    # Nose cone cast bridge into bellhousing (strictly behind PDK bellhousing -1.414!)
-    add_box_car(bm, sx * 0.72, sy - 0.032, ENG_Z0 - 0.036, 0.048, 0.038, 0.018, r=0.008, mat_idx=MAT_CAST_ALU, cuts=2)
-    # Starter rear end cap & boss
-    add_cyl(bm, cp(sx, sy, P["starter_z1"] - 0.014), cp(sx, sy, P["starter_z1"] + 0.004), P["starter_r"] * 0.75, P["starter_r"] * 0.90, MAT_FORGED_ALU, nseg=20)
-    # Piggyback solenoid cylinder + black terminal cap + twin brass studs
-    solx, soly = P["sol_x"], P["sol_y"]
-    add_cyl(bm, cp(solx, soly, P["starter_z1"] + 0.018), cp(solx, soly, P["starter_z0"] - 0.006), P["sol_r"], P["sol_r"], MAT_DARK_STEEL, nseg=20)
-    add_cyl(bm, cp(solx, soly, P["starter_z0"] - 0.008), cp(solx, soly, P["starter_z0"] + 0.012), P["sol_r"] * 0.90, P["sol_r"] * 0.84, MAT_COMPOSITE, nseg=18)
-    for dy_s in (-0.008, 0.008):
-        add_cyl(bm, cp(solx, soly + dy_s, P["starter_z0"] + 0.008), cp(solx, soly + dy_s, P["starter_z0"] + 0.024), 0.004, 0.004, MAT_BRASS, nseg=10)
-    # Bracket joining solenoid to starter body
-    add_box_car(bm, 0.5 * (sx + solx), 0.5 * (sy + soly), 0.5 * (P["starter_z0"] + P["starter_z1"]), 0.024, 0.026, 0.042, r=0.005, mat_idx=MAT_CAST_ALU, cuts=2)
+    sr = P["starter_r"]
+    sz0, sz1 = P["starter_z0"], P["starter_z1"]
+    # Main starter motor aluminum barrel & stepped nose flange
+    add_cyl(bm, cp(sx, sy, sz1), cp(sx, sy, sz0), sr, sr * 0.98, MAT_CAST_ALU, nseg=28)
+    # Machined front planetary end-cap with central drive boss + 4 radial Torx bolts (02_ref_front.png!)
+    add_cyl(bm, cp(sx, sy, sz0 - 0.004), cp(sx, sy, sz0 + 0.004), sr * 0.92, sr * 0.88, MAT_FORGED_ALU, nseg=28)
+    add_cyl(bm, cp(sx, sy, sz0 + 0.001), cp(sx, sy, sz0 + 0.009), sr * 0.36, sr * 0.32, MAT_FORGED_ALU, nseg=20)
+    add_cyl(bm, cp(sx, sy, sz0 + 0.006), cp(sx, sy, sz0 + 0.0105), sr * 0.20, sr * 0.20, MAT_HARDWARE, nseg=16)
+    for k in range(4):
+        ang_sb = math.radians(35.0 + k * 90.0)
+        bx_s = sx + sr * 0.66 * math.cos(ang_sb)
+        by_s = sy + sr * 0.66 * math.sin(ang_sb)
+        add_bolt_c(bm, cp(bx_s, by_s, sz0 + 0.003), cd(0, 0, 1), size=0.0036, head_h=0.0035, shank=0.0, mat_idx=MAT_DARK_STEEL)
+    # Cast bellhousing mounting neck anchoring starter cleanly into bellhousing rim (strictly behind PDK -1.414!)
+    add_box_car(bm, sx * 0.78, sy - 0.032, sz0 - 0.022, 0.044, 0.034, 0.020, r=0.008, mat_idx=MAT_CAST_ALU, cuts=2)
+    # Starter rear end cap
+    add_cyl(bm, cp(sx, sy, sz1 - 0.012), cp(sx, sy, sz1 + 0.004), sr * 0.78, sr * 0.92, MAT_FORGED_ALU, nseg=22)
 
-    # 1D. Finned Lower Oil Sump Pan — REAR HALF ONLY (matches 03_ref_left, 04_ref_right, 06_ref_bottom!)
+    # Diagonal Piggyback Starter Solenoid sweeping UP-INBOARD (11-o'clock from starter nose, matches 02_ref_front.png!)
+    sol_z = sz0 - 0.014  # -1.444 (30mm behind PDK, strictly ahead of front-right intake runner -> 0 clash!)
+    p_sol0 = cp(sx + 0.008, sy + 0.012, sol_z)
+    p_sol1 = cp(sx + 0.064, sy + 0.048, sol_z)
+    sol_ax = (p_sol1 - p_sol0).normalized()
+    sol_r = P["sol_r"]
+    # Steel cylindrical solenoid body
+    add_cyl(bm, p_sol0, p_sol1, sol_r, sol_r, MAT_DARK_STEEL, nseg=24)
+    # Black phenolic electrical terminal cap at upper-inboard end
+    p_cap1 = p_sol1 + sol_ax * 0.018
+    add_cyl(bm, p_sol1 - sol_ax * 0.002, p_cap1, sol_r * 0.92, sol_r * 0.84, MAT_COMPOSITE, nseg=22)
+    # Twin brass M8 battery power studs & hex nuts pointing diagonally up-inboard (iconic detail in image 7!)
+    sol_perp = sol_ax.cross(cd(0, 0, 1)).normalized()
+    for off_s in (-0.009, 0.009):
+        p_st0 = p_cap1 - sol_ax * 0.003 + sol_perp * off_s
+        p_st1 = p_cap1 + sol_ax * 0.018 + sol_perp * off_s
+        add_cyl(bm, p_st0, p_st1, 0.0042, 0.0040, MAT_BRASS, nseg=12)
+        add_bolt_c(bm, p_st0 + sol_ax * 0.007, sol_ax, size=0.0062, head_h=0.005, shank=0.0, mat_idx=MAT_BRASS)
+    # Cast diagonal bridge joining solenoid cleanly to starter barrel
+    add_cyl(bm, cp(sx, sy, sol_z), p_sol0.lerp(p_sol1, 0.40), 0.018, 0.016, MAT_CAST_ALU, nseg=16)
+
+    # 1D. Authentic Deeply-Rounded Porsche 9A1/MA1.03 Finned Lower Oil Sump Pan (matches 06_ref_bottom & 03_ref_left!)
     szc = 0.5 * (P["sump_z_rear"] + P["sump_z_front"])
     shz = 0.5 * (P["sump_z_front"] - P["sump_z_rear"])
     shx = P["sump_hx"]
-    # Upper sump skirt connecting crankcase bottom down to bolted flange
-    y_up_mid = 0.5 * (P["sump_y_top"] + P["sump_y_flange"])
-    y_up_h = 0.5 * (P["sump_y_top"] - P["sump_y_flange"])
-    add_box_car(bm, 0.0, y_up_mid, szc, shx * 0.94, y_up_h + 0.008, shz * 0.96, r=0.012, mat_idx=MAT_CAST_ALU, cuts=4)
-    # Bolted perimeter flange rim
-    add_box_car(bm, 0.0, P["sump_y_flange"], szc, shx + 0.007, 0.009, shz + 0.006, r=0.004, mat_idx=MAT_CAST_ALU, cuts=3)
-    # Lower finned sump tub
-    y_lo_mid = 0.5 * (P["sump_y_flange"] + P["sump_y_bot"] + 0.008)
-    y_lo_h = 0.5 * (P["sump_y_flange"] - (P["sump_y_bot"] + 0.008))
-    add_box_car(bm, 0.0, y_lo_mid, szc, shx * 0.93, y_lo_h + 0.004, shz * 0.93, r=0.014, mat_idx=MAT_CAST_ALU, cuts=4)
-    # 21 sharp longitudinal cooling fins wrapping bottom + rear + front of sump tub
+    # Upper sump skirt connecting crankcase bottom down to bolted flange (deeply rounded corners cr=0.032!)
+    add_rrect_prism_y(bm, 0.0, szc, shx * 0.94, shz * 0.95, 0.032, P["sump_y_flange"], P["sump_y_top"] + 0.006, MAT_CAST_ALU, seg_corner=6)
+    # Bolted perimeter flange rim (organic deeply rounded corners cr=0.036!)
+    add_rrect_prism_y(bm, 0.0, szc, shx + 0.004, shz + 0.004, 0.036, P["sump_y_flange"] - 0.007, P["sump_y_flange"] + 0.007, MAT_CAST_ALU, seg_corner=6)
+    # Lower rounded-corner cast sump tub (smooth organic rounded pan body!)
+    add_rrect_prism_y(bm, 0.0, szc, shx * 0.93, shz * 0.92, 0.032, P["sump_y_bot"] + 0.004, P["sump_y_flange"] - 0.004, MAT_CAST_ALU, seg_corner=6)
+
+    # 23 Fine, Shallow Rounded LONGITUDINAL Cooling Fins on Sump Bottom ONLY (3.2mm proud, NO transverse crossbars!)
     nf = P["sump_n_fins"]
+    y_fin_bot = P["sump_y_bot"] + 0.0022
     for i in range(nf):
-        fx = -shx * 0.84 + (2.0 * shx * 0.84) * (i / (nf - 1))
-        add_box_car(bm, fx, y_lo_mid - 0.005, szc, 0.0032, y_lo_h + 0.005, shz * 0.955, r=0.0012, mat_idx=MAT_FORGED_ALU, cuts=1)
-    # Central smooth raised casting pad on sump bottom (distinctive landmark in 06_ref_bottom.png!)
-    add_box_car(bm, 0.0, P["sump_y_bot"] + 0.007, szc + 0.010, 0.054, 0.007, 0.058, r=0.006, mat_idx=MAT_CAST_ALU, cuts=2)
-    # Rear center circular oil drain plug boss (matches 01_ref_rear.png bottom notch!)
-    add_cyl(bm, cp(0.0, P["sump_y_bot"] + 0.006, P["sump_z_rear"] + 0.022), cp(0.0, P["sump_y_bot"] + 0.006, P["sump_z_rear"] - 0.004), 0.015, 0.013, MAT_CAST_ALU, nseg=18)
-    add_cyl(bm, cp(0.0, P["sump_y_bot"] + 0.006, P["sump_z_rear"] + 0.002), cp(0.0, P["sump_y_bot"] + 0.006, P["sump_z_rear"] - 0.006), 0.007, 0.007, MAT_CAVITY, nseg=12)
-    add_bolt_c(bm, cp(0.0, P["sump_y_bot"] + 0.003, P["sump_z_rear"] + 0.024), cd(0, -1, 0), size=0.011, head_h=0.006, shank=0.010, mat_idx=MAT_HARDWARE)
-    # 16 perimeter flange bosses & M6 bolts around sump rim
-    sump_bolt_pts = []
-    for k in range(5):
-        bx = -shx * 0.88 + (2 * shx * 0.88) * (k / 4.0)
-        sump_bolt_pts.append((bx, P["sump_z_rear"] - 0.002))
-        sump_bolt_pts.append((bx, P["sump_z_front"] + 0.002))
-    for k in range(1, 4):
-        bz = P["sump_z_rear"] + (P["sump_z_front"] - P["sump_z_rear"]) * (k / 4.0)
-        sump_bolt_pts.append((-shx - 0.002, bz))
-        sump_bolt_pts.append((shx + 0.002, bz))
+        u = -1.0 + 2.0 * (i / (nf - 1))
+        fx = u * (shx * 0.84)
+        # Taper fin length smoothly along the deeply rounded corner curvature!
+        corner_t = max(0.0, (abs(fx) - (shx * 0.93 - 0.032)) / 0.032)
+        z_trim = 0.026 * (corner_t ** 1.7)
+        fin_hz = max(0.035, shz * 0.88 - z_trim)
+        add_cyl(bm, cp(fx, y_fin_bot + 0.0018, szc - fin_hz), cp(fx, y_fin_bot + 0.0018, szc + fin_hz), 0.0024, 0.0024, MAT_FORGED_ALU, nseg=8)
+        # Wrap vertical front & rear shallow fins slightly up the front/rear faces (matches 01_ref_rear & 02_ref_front!)
+        if abs(u) < 0.80:
+            for z_end in (szc - shz * 0.915, szc + shz * 0.915):
+                add_cyl(bm, cp(fx, P["sump_y_bot"] + 0.007, z_end), cp(fx, P["sump_y_flange"] - 0.009, z_end), 0.0022, 0.0022, MAT_FORGED_ALU, nseg=8)
+
+    # 15 Fine Shallow Vertical Cast Cooling Fins along Left & Right Sump Side Skirts (matches 03_ref_left.png 1:1!)
+    for j in range(15):
+        u_z = -1.0 + 2.0 * (j / 14.0)
+        fz = szc + u_z * (shz * 0.72)
+        for sx_r in (-1.0, 1.0):
+            add_cyl(
+                bm,
+                cp(sx_r * (shx * 0.928), P["sump_y_bot"] + 0.008, fz),
+                cp(sx_r * (shx * 0.928), P["sump_y_flange"] - 0.009, fz),
+                0.0022,
+                0.0022,
+                MAT_FORGED_ALU,
+                nseg=8,
+            )
+
+    # Rounded-corner Smooth Raised Central Casting Pad on Sump Bottom (matches 06_ref_bottom.png seamlessly!)
+    add_rrect_prism_y(bm, 0.0, szc + 0.010, 0.048, 0.052, 0.014, P["sump_y_bot"] + 0.0005, P["sump_y_bot"] + 0.007, MAT_CAST_ALU, seg_corner=5)
+    # Integrated Circular Molded Drain-Plug Boss flush at rear center edge (matches 06_ref_bottom & 01_ref_rear!)
+    add_cyl(bm, cp(0.0, P["sump_y_bot"] + 0.002, P["sump_z_rear"] + 0.018), cp(0.0, P["sump_y_bot"] + 0.016, P["sump_z_rear"] + 0.018), 0.0135, 0.0145, MAT_CAST_ALU, nseg=20)
+    add_cyl(bm, cp(0.0, P["sump_y_bot"] + 0.0005, P["sump_z_rear"] + 0.018), cp(0.0, P["sump_y_bot"] + 0.003, P["sump_z_rear"] + 0.018), 0.0095, 0.0095, MAT_FORGED_ALU, nseg=16)
+    add_cyl(bm, cp(0.0, P["sump_y_bot"] - 0.0005, P["sump_z_rear"] + 0.018), cp(0.0, P["sump_y_bot"] + 0.002, P["sump_z_rear"] + 0.018), 0.0052, 0.0052, MAT_CAVITY, nseg=6)
+
+    # 14 Scalloped Semicircular Perimeter Bolt-Boss Ears + Flush M6 Cap Bolts (ZERO hanging bolt shanks!)
+    sump_bolt_pts = [
+        (-0.070, P["sump_z_rear"] - 0.001),
+        (-0.026, P["sump_z_rear"] - 0.002),
+        (0.026, P["sump_z_rear"] - 0.002),
+        (0.070, P["sump_z_rear"] - 0.001),
+        (-0.070, P["sump_z_front"] + 0.001),
+        (-0.026, P["sump_z_front"] + 0.002),
+        (0.026, P["sump_z_front"] + 0.002),
+        (0.070, P["sump_z_front"] + 0.001),
+        (-shx - 0.001, szc - 0.072),
+        (-shx - 0.002, szc),
+        (-shx - 0.001, szc + 0.072),
+        (shx + 0.001, szc - 0.072),
+        (shx + 0.002, szc),
+        (shx + 0.001, szc + 0.072),
+    ]
     for bx, bz in sump_bolt_pts:
-        add_cyl(bm, cp(bx, P["sump_y_flange"] + 0.010, bz), cp(bx, P["sump_y_flange"] - 0.010, bz), 0.0085, 0.0085, MAT_CAST_ALU, nseg=10)
-        add_bolt_c(bm, cp(bx, P["sump_y_flange"] - 0.009, bz), cd(0, -1, 0), size=0.0045, head_h=0.0045, shank=0.008, mat_idx=MAT_HARDWARE)
+        add_cyl(bm, cp(bx, P["sump_y_flange"] + 0.008, bz), cp(bx, P["sump_y_flange"] - 0.008, bz), 0.0095, 0.0095, MAT_CAST_ALU, nseg=14)
+        add_bolt_c(bm, cp(bx, P["sump_y_flange"] - 0.007, bz), cd(0, -1, 0), size=0.0044, head_h=0.0038, shank=0.0, mat_idx=MAT_HARDWARE)
     # Rear-right small oil sensor/fitting port on sump upper corner (matches 01_ref_rear.png u=0.71, v=0.80)
     add_cyl(bm, cp(-0.150, 0.236, P["sump_z_rear"] + 0.016), cp(-0.150, 0.236, P["sump_z_rear"] - 0.020), 0.013, 0.012, MAT_CAST_ALU, nseg=16)
     add_cyl(bm, cp(-0.150, 0.236, P["sump_z_rear"] - 0.010), cp(-0.150, 0.236, P["sump_z_rear"] - 0.022), 0.007, 0.007, MAT_CAVITY, nseg=12)
@@ -669,31 +761,38 @@ def build_cylinder_bank(side: float, mats):
     h_zc = 0.5 * (P["head_z_front"] + P["head_z_rear"])
     h_hz = 0.5 * (P["head_z_front"] - P["head_z_rear"])
 
-    # 2A. Cylinder barrel + 3-cylinder DOHC aluminum head casting
-    add_box_car(bm, h_xc, h_yc, h_zc, h_hx, h_hy, h_hz, r=0.012, mat_idx=MAT_CAST_ALU, cuts=5)
+    # 2A. Sculpted Waisted Cylinder Barrel + 3-Cylinder DOHC Head Casting (matches 01_ref_rear & 02_ref_front!)
+    # Narrowed sculpted head bridge between crankcase & valve cover (NO giant flat rectangular brick walls!)
+    add_box_car(bm, h_xc, h_yc, h_zc, h_hx * 0.96, h_hy * 0.78, h_hz * 0.96, r=0.018, mat_idx=MAT_CAST_ALU, cuts=5)
+    # Upper & lower twin-cam head deck galleries (forming authentic recessed mid-waist matching figure-8 silhouette!)
+    for dy_g in (-0.062, 0.062):
+        add_box_car(bm, side * 0.228, h_yc + dy_g, h_zc, 0.056, 0.046, h_hz * 0.96, r=0.014, mat_idx=MAT_CAST_ALU, cuts=4)
     # 3 distinct cylinder barrel bulges bridging crankcase into head
     for cz in CYL_ZS:
-        add_cyl(bm, cp(side * 0.118, h_yc, cz), cp(side * 0.235, h_yc, cz), 0.058, 0.056, MAT_CAST_ALU, nseg=24)
+        add_cyl(bm, cp(side * 0.118, h_yc, cz), cp(side * 0.242, h_yc, cz), 0.056, 0.054, MAT_CAST_ALU, nseg=24)
         # Cast webbing ribs around each barrel
-        for dy_w in (-0.072, 0.072):
-            add_box_car(bm, side * 0.175, h_yc + dy_w, cz, 0.048, 0.014, 0.044, r=0.004, mat_idx=MAT_CAST_ALU, cuts=2)
+        for dy_w in (-0.070, 0.070):
+            add_box_car(bm, side * 0.178, h_yc + dy_w, cz, 0.044, 0.014, 0.042, r=0.004, mat_idx=MAT_CAST_ALU, cuts=2)
     # Head-to-block flange seam ribs between cylinders
     z_mids = [0.5 * (CYL_ZS[0] + CYL_ZS[1]), 0.5 * (CYL_ZS[1] + CYL_ZS[2])]
     for rz in (P["head_z_rear"] + 0.026, z_mids[0], z_mids[1], P["head_z_front"] - 0.024):
-        add_box_car(bm, side * 0.238, h_yc, rz, 0.054, h_hy + 0.003, 0.007, r=0.002, mat_idx=MAT_CAST_ALU, cuts=2)
-    # Rear cam-chain housing extension on cylinder head + horizontal cast ribs & chain-tensioner bosses (01_ref_rear.png!)
-    add_box_car(bm, side * 0.215, h_yc, P["head_z_rear"] - 0.005, 0.082, h_hy * 0.94, 0.022, r=0.008, mat_idx=MAT_CAST_ALU, cuts=3)
-    for dy_rr in (-0.058, 0.0, 0.058):
-        add_box_car(bm, side * 0.218, h_yc + dy_rr, P["head_z_rear"] - 0.024, 0.056, 0.007, 0.006, r=0.002, mat_idx=MAT_FORGED_ALU, cuts=1)
-    for dy_tb in (-0.030, 0.030):
-        add_cyl(bm, cp(side * 0.242, h_yc + dy_tb, P["head_z_rear"] - 0.016), cp(side * 0.242, h_yc + dy_tb, P["head_z_rear"] - 0.030), 0.011, 0.010, MAT_FORGED_ALU, nseg=14)
-        add_bolt_c(bm, cp(side * 0.242, h_yc + dy_tb, P["head_z_rear"] - 0.029), cd(0, 0, -1), size=0.0048, head_h=0.004, shank=0.008, mat_idx=MAT_HARDWARE)
-    # Front end casting cover on cylinder head + sculpted cast webbing (matches 02_ref_front.png!)
-    add_box_car(bm, side * 0.212, h_yc, P["head_z_front"] + 0.005, 0.064, h_hy * 0.92, 0.016, r=0.008, mat_idx=MAT_CAST_ALU, cuts=3)
-    for dy_fr in (-0.058, 0.0, 0.058):
-        add_box_car(bm, side * 0.210, h_yc + dy_fr, P["head_z_front"] + 0.018, 0.056, 0.007, 0.006, r=0.002, mat_idx=MAT_FORGED_ALU, cuts=1)
-    for dx_fr in (0.175, 0.235):
-        add_box_car(bm, side * dx_fr, h_yc, P["head_z_front"] + 0.018, 0.007, h_hy * 0.80, 0.006, r=0.002, mat_idx=MAT_FORGED_ALU, cuts=1)
+        add_box_car(bm, side * 0.246, h_yc, rz, 0.042, h_hy * 0.90, 0.007, r=0.0025, mat_idx=MAT_CAST_ALU, cuts=2)
+
+    # Sculpted Contoured Rear & Front Cam-Chain Neck Bridges (replaces flat cardboard wall in images 3 & 4!)
+    # Twin rounded horizontal cam-housing lobes flaring cleanly from timing cover into valve cover + recessed waist!
+    for z_end, s_end in ((P["head_z_rear"] - 0.006, -1.0), (P["head_z_front"] + 0.006, 1.0)):
+        # Recessed horizontal mid-waist bridge
+        add_cyl(bm, cp(side * 0.135, h_yc, z_end - s_end * 0.008), cp(side * 0.278, h_yc, z_end - s_end * 0.008), 0.036, 0.034, MAT_CAST_ALU, nseg=22)
+        # Twin upper & lower rounded cam-chain tunnel arches framing the recessed mid-waist
+        for dy_l in (-P["vc_lobe_dy"], P["vc_lobe_dy"]):
+            add_cyl(bm, cp(side * 0.145, P["vc_yc"] + dy_l, z_end - s_end * 0.006), cp(side * 0.282, P["vc_yc"] + dy_l, z_end - s_end * 0.006), 0.034, 0.036, MAT_CAST_ALU, nseg=22)
+        # Crisp stepped vertical head-to-valve-cover mating flange collar + 4 perimeter M6 hex bolts
+        add_box_car(bm, side * 0.268, P["vc_yc"], z_end, 0.012, 0.088, 0.010, r=0.004, mat_idx=MAT_FORGED_ALU, cuts=3)
+        for dy_b in (-0.072, -0.022, 0.022, 0.072):
+            add_bolt_c(bm, cp(side * 0.266, P["vc_yc"] + dy_b, z_end + s_end * 0.010), cd(0, 0, s_end), size=0.0042, head_h=0.0038, shank=0.0, mat_idx=MAT_HARDWARE)
+        # Compact cast cam-chain tensioner hex boss tucked at mid-neck (matches 01_ref_rear!)
+        add_cyl(bm, cp(side * 0.205, h_yc, z_end - s_end * 0.002), cp(side * 0.205, h_yc, z_end + s_end * 0.014), 0.012, 0.011, MAT_FORGED_ALU, nseg=16)
+        add_bolt_c(bm, cp(side * 0.205, h_yc, z_end + s_end * 0.013), cd(0, 0, s_end), size=0.0065, head_h=0.0045, shank=0.0, mat_idx=MAT_HARDWARE)
 
     # 2B. TOP 3-PORT SCALLOPED INTAKE FLANGES (mating interface at |X| = 0.210, Y = 0.486)
     ix = side * INTAKE_PORT_X
@@ -717,22 +816,23 @@ def build_cylinder_bank(side: float, mats):
                 add_cyl(bm, cp(ex_e, INTAKE_PORT_Y - 0.013, ez_e), cp(ex_e, INTAKE_PORT_Y, ez_e), 0.0095, 0.0095, MAT_FORGED_ALU, nseg=12)
                 add_cyl(bm, cp(ex_e, INTAKE_PORT_Y - 0.006, ez_e), cp(ex_e, INTAKE_PORT_Y + 0.001, ez_e), 0.0042, 0.0042, MAT_CAVITY, nseg=10)
 
-    # 2C. BOTTOM BARE FLUSH 3-PORT SCALLOPED EXHAUST FLANGES (|X| = 0.200, Y = 0.252) — ZERO HEAT SHIELDS!
+    # 2C. BOTTOM BARE FLUSH 3-PORT SCALLOPED EXHAUST FLANGES (|X| = 0.200, Y_local = 0.276 -> Y_car = 0.302m!)
     ex = side * EXHAUST_PORT_X
+    ex_y = P["head_y_lo"] - 0.002  # 0.276 local -> +0.026 lift = 0.302 m (flush with lower valve cover per 02_ref_front!)
     for z_mid in z_mids:
-        add_box_car(bm, ex, EXHAUST_PORT_Y + 0.006, z_mid, 0.019, 0.006, 0.016, r=0.003, mat_idx=MAT_FORGED_ALU, cuts=2)
+        add_box_car(bm, ex, ex_y + 0.006, z_mid, 0.019, 0.006, 0.016, r=0.003, mat_idx=MAT_FORGED_ALU, cuts=2)
     for cz in CYL_ZS:
-        # Bright machined hollow oval exhaust flange collar flush at EXHAUST_PORT_Y
-        add_oval_ring_car(bm, ex, EXHAUST_PORT_Y, EXHAUST_PORT_Y + 0.014, cz, 0.018, 0.030, 0.033, 0.045, MAT_FORGED_ALU, nseg=26)
-        # Deep dark exhaust port cavity cleanly exposed below head_y_lo (0.254) inside the hollow collar!
-        add_oval_cyl_car(bm, ex, EXHAUST_PORT_Y + 0.0025, cz, 0.0185, 0.0305, EXHAUST_PORT_Y + 0.0025, EXHAUST_PORT_Y + 0.014, MAT_CAVITY, nseg=18)
+        # Bright machined hollow oval exhaust flange collar flush at ex_y
+        add_oval_ring_car(bm, ex, ex_y, ex_y + 0.014, cz, 0.018, 0.030, 0.033, 0.045, MAT_FORGED_ALU, nseg=26)
+        # Deep dark exhaust port cavity cleanly exposed below head_y_lo inside the hollow collar!
+        add_oval_cyl_car(bm, ex, ex_y + 0.0025, cz, 0.0185, 0.0305, ex_y + 0.0025, ex_y + 0.014, MAT_CAVITY, nseg=18)
         for sx_e in (-1.0, 1.0):
             for sz_e in (-1.0, 1.0):
                 ex_e = ex + sx_e * 0.029
                 ez_e = cz + sz_e * 0.039
-                add_cyl(bm, cp(ex_e, EXHAUST_PORT_Y, ez_e), cp(ex_e, EXHAUST_PORT_Y + 0.013, ez_e), 0.0088, 0.0088, MAT_FORGED_ALU, nseg=12)
+                add_cyl(bm, cp(ex_e, ex_y, ez_e), cp(ex_e, ex_y + 0.013, ez_e), 0.0088, 0.0088, MAT_FORGED_ALU, nseg=12)
                 # Short flush exhaust manifold mounting stud tip (zero protrusion shadow in front view!)
-                add_cyl(bm, cp(ex_e, EXHAUST_PORT_Y - 0.0035, ez_e), cp(ex_e, EXHAUST_PORT_Y + 0.002, ez_e), 0.0034, 0.0034, MAT_HARDWARE, nseg=8)
+                add_cyl(bm, cp(ex_e, ex_y - 0.0035, ez_e), cp(ex_e, ex_y + 0.002, ez_e), 0.0034, 0.0034, MAT_HARDWARE, nseg=8)
 
     # 2D. STAINLESS DFI HIGH-PRESSURE FUEL RAIL + 6 VERTICAL FEED STANDOFFS + 3 BLACK INJECTORS
     rx = side * P["rail_x"]
@@ -815,6 +915,55 @@ def build_cylinder_bank(side: float, mats):
         add_box_car(bm, cx_body, vc_yc - 0.002, cz, chx, 0.020, 0.019, r=0.004, mat_idx=MAT_COMPOSITE, cuts=2)
         # Upward-pointing rectangular electrical connector hood on top of each coil pack!
         add_box_car(bm, cx_body - side * 0.002, vc_yc + 0.022, cz, chx * 0.85, 0.011, 0.013, r=0.0025, mat_idx=MAT_COMPOSITE, cuts=2)
+        # Molded black rubber boot tapping straight from upper coil-pack wiring harness conduit into connector hood!
+        add_tube_c(
+            bm,
+            [
+                cp(cx_body - side * 0.002, vc_yc + 0.030, cz),
+                cp(side * (P["vc_x_out"] + 0.006), vc_yc + 0.050, cz),
+                cp(side * (P["vc_x_out"] + 0.002), vc_yc + 0.058, cz),
+            ],
+            0.0052,
+            mat_idx=MAT_RUBBER,
+            spline=True,
+            nseg=10,
+        )
+
+    # Molded Black Ignition-Coil Wiring Harness Conduit Rail running along upper cam cover shoulder (PET 991.607)
+    add_box_car(
+        bm,
+        side * (P["vc_x_out"] + 0.001),
+        vc_yc + 0.060,
+        vc_zc,
+        0.0085,
+        0.0075,
+        vc_hz * 0.86,
+        r=0.0025,
+        mat_idx=MAT_COMPOSITE,
+        cuts=2,
+    )
+    # 3 Stainless P-clips clamping the ignition harness conduit to cam cover shoulder
+    for bz_c in (CYL_ZS[0] + 0.055, CYL_ZS[1] + 0.055, CYL_ZS[2] - 0.055):
+        add_box_car(bm, side * (P["vc_x_out"] + 0.002), vc_yc + 0.060, bz_c, 0.010, 0.009, 0.006, r=0.0015, mat_idx=MAT_STAINLESS, cuts=1)
+
+    # Stamped Stainless Lower Ignition-Coil Heat Shield Skirt (9A1.105.611 — shields coils from exhaust header heat!)
+    add_box_car(
+        bm,
+        side * (P["vc_x_out"] + 0.007),
+        vc_yc - 0.044,
+        vc_zc,
+        0.0028,
+        0.015,
+        vc_hz * 0.88,
+        r=0.0012,
+        mat_idx=MAT_STAINLESS,
+        cuts=2,
+    )
+
+    # VarioCam Plus Variable Valve-Timing Solenoid Actuator (9A1.105.308.03 — matches sm_9a1105_porsche_variable_timing_solenoid_n!)
+    z_vcam = P["vc_z_front"] - 0.036
+    add_cyl(bm, cp(side * (P["vc_x_in"] + 0.008), vc_yc + 0.066, z_vcam), cp(side * (P["vc_x_out"] + 0.012), vc_yc + 0.066, z_vcam), 0.0115, 0.0105, MAT_STAINLESS, nseg=18)
+    add_box_car(bm, side * (P["vc_x_out"] + 0.016), vc_yc + 0.066, z_vcam, 0.009, 0.010, 0.008, r=0.002, mat_idx=MAT_COMPOSITE, cuts=2)
 
     # Small recessed sensor bosses between coil packs & near front of valve cover (matches grid_left.png!)
     for bz in z_mids:
@@ -924,8 +1073,10 @@ def build_belt_drive(mats):
         ang = TAU * k / 10.0
         ca, sa = math.cos(ang), math.sin(ang)
         add_cyl(bm, cp(ax + 0.020 * ca, ay + 0.020 * sa, al_z1 - 0.010), cp(ax + (al_r * 0.92) * ca, ay + (al_r * 0.92) * sa, al_z1 - 0.010), 0.0042, 0.0042, MAT_FORGED_ALU, nseg=8)
-    # Matte black plastic front rectifier/regulator end cap (prominent in 05_ref_top.png!)
+    # Matte black plastic front rectifier/regulator end cap + B+ brass stud & red/copper boot (pm_991_alternator_01..04!)
     add_cyl(bm, cp(ax, ay, al_z0 - 0.008), cp(ax, ay, al_z0 + 0.022), al_r * 0.88, al_r * 0.80, MAT_COMPOSITE, nseg=24)
+    add_cyl(bm, cp(ax + 0.026, ay + 0.022, al_z0 - 0.004), cp(ax + 0.026, ay + 0.022, al_z0 - 0.020), 0.0065, 0.0055, MAT_BRASS, nseg=14)
+    add_box_car(bm, ax - 0.018, ay + 0.028, al_z0 - 0.008, 0.012, 0.009, 0.009, r=0.002, mat_idx=MAT_COMPOSITE, cuts=2)
     # Mounting foot bridging alternator solidly into crankcase top-left
     add_box_car(bm, ax - 0.032, ay - 0.048, 0.5 * (al_z0 + al_z1), 0.044, 0.036, 0.052, r=0.008, mat_idx=MAT_CAST_ALU, cuts=2)
     # Alternator drive shaft + black ribbed pulley
@@ -937,9 +1088,16 @@ def build_belt_drive(mats):
     add_cyl(bm, cp(ix, iy, tz + 0.016), cp(ix, iy, bz + 0.008), 0.024, 0.022, MAT_CAST_ALU, nseg=20)
     add_pulley_c(bm, ix, iy, bz, r_out=ir, width=0.024, r_hub=0.016, rim_mat=MAT_COMPOSITE, hub_mat=MAT_FORGED_ALU, n_grooves=0, n_bolts=0, nseg=30)
 
-    # 4E. Lower-Right (-X) A/C Compressor Housing & Clutch Pulley
+    # 4E. Lower-Right (-X) A/C Compressor Housing, Top Refrigerant Manifold Block & Clutch Pulley (sm_9a1126011!)
     acx, acy, acr = P["p_ac"]
     add_cyl(bm, cp(acx, acy, P["ac_z_front"]), cp(acx, acy, P["ac_z_rear"]), P["ac_r"], P["ac_r"] * 0.96, MAT_CAST_ALU, nseg=26)
+    # Top cast suction/discharge manifold pad + twin machined refrigerant ports & M8 clamp bolt
+    ac_zm = 0.5 * (P["ac_z_front"] + P["ac_z_rear"])
+    add_box_car(bm, acx, acy + P["ac_r"] * 0.88, ac_zm, 0.024, 0.014, 0.032, r=0.004, mat_idx=MAT_FORGED_ALU, cuts=2)
+    for dz_ac in (-0.014, 0.014):
+        add_cyl(bm, cp(acx, acy + P["ac_r"] * 0.96, ac_zm + dz_ac), cp(acx, acy + P["ac_r"] + 0.014, ac_zm + dz_ac), 0.0095, 0.0095, MAT_FORGED_ALU, nseg=16)
+        add_cyl(bm, cp(acx, acy + P["ac_r"] + 0.012, ac_zm + dz_ac), cp(acx, acy + P["ac_r"] + 0.016, ac_zm + dz_ac), 0.0062, 0.0062, MAT_CAVITY, nseg=12)
+    add_bolt_c(bm, cp(acx, acy + P["ac_r"] + 0.004, ac_zm), cd(0, 1, 0), size=0.005, head_h=0.005, shank=0.006, mat_idx=MAT_HARDWARE)
     # Mounting bracket tying A/C compressor cleanly into crankcase/timing cover
     add_box_car(bm, acx + 0.046, acy + 0.008, 0.5 * (P["ac_z_front"] + P["ac_z_rear"]), 0.046, 0.042, 0.056, r=0.008, mat_idx=MAT_CAST_ALU, cuts=2)
     add_cyl(bm, cp(acx, acy, P["ac_z_rear"] + 0.010), cp(acx, acy, bz + 0.010), 0.036, 0.036, MAT_DARK_STEEL, nseg=22)
@@ -1100,9 +1258,12 @@ def build_carrier_mounts(mats):
         add_cyl(bm, cp(s * px, P["padm_y_lo"] + 0.007, cz), cp(s * px, P["padm_y_hi"] - 0.002, cz), P["padm_r_rub"], P["padm_r_rub"], MAT_RUBBER, nseg=28)
         # Lower silver washer flange cap at bottom of PADM bushing
         add_cyl(bm, cp(s * px, P["padm_y_lo"], cz), cp(s * px, P["padm_y_lo"] + 0.010, cz), P["padm_r_rub"] * 0.86, P["padm_r_rub"] * 0.94, MAT_FORGED_ALU, nseg=24)
-        # Top square-chamfered aluminum center stud block + center bolt bore (signature landmark in 00_hero & 05_top!)
+        # Top square-chamfered aluminum center stud block + center bolt bore + M12 stud (pm_991_engine_mount_bracket_01..07!)
         add_box_car(bm, s * px, P["padm_y_hi"] - 0.004, cz, 0.0155, 0.007, 0.0155, r=0.003, mat_idx=MAT_FORGED_ALU, cuts=2)
-        add_cyl(bm, cp(s * px, P["padm_y_hi"] - 0.008, cz), cp(s * px, P["padm_y_hi"] + 0.004, cz), 0.006, 0.006, MAT_CAVITY, nseg=16)
+        add_cyl(bm, cp(s * px, P["padm_y_hi"] - 0.002, cz), cp(s * px, P["padm_y_hi"] + 0.014, cz), 0.0065, 0.0065, MAT_HARDWARE, nseg=16)
+        # Signature PADM magneto-rheological 2-pin waterproof electrical connector housing (pm_991_engine_mount_bracket_04..05!)
+        add_box_car(bm, s * (px - 0.036), yt - 0.008, cz + 0.022, 0.012, 0.011, 0.014, r=0.003, mat_idx=MAT_COMPOSITE, cuts=2)
+        add_cyl(bm, cp(s * (px - 0.036), yt - 0.008, cz + 0.032), cp(s * (px - 0.036), yt - 0.008, cz + 0.038), 0.0055, 0.0055, MAT_CAVITY, nseg=12)
 
     return finalize_part("MA103_Carrier_Mounts", bm, mats, sharp_deg=42.0)
 

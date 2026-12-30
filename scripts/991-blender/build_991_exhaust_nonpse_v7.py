@@ -38,6 +38,9 @@ from mathutils.bvhtree import BVHTree
 BENCH_DIR = Path(__file__).resolve().parent
 if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
+_V4_DIR = Path(r"C:\Users\Admin\Pictures\991_exhaust_3d_compare\round5_blender_v4_newskill")
+if _V4_DIR.exists() and str(_V4_DIR) not in sys.path:
+    sys.path.insert(0, str(_V4_DIR))
 
 import build_991_exhaust_blender_v4 as v4
 from stage3_common import (
@@ -111,25 +114,25 @@ P7 = {
     "CM_Z": 0.280,          # Car Y center (fills Round 1 rear/front lower red band cleanly!)
     "CM_STRAP_X": 0.164,    # Twin vertical wrap-around mounting strap X offset (991.111.481.01)
 
-    # 2. Vertical Ribbed Side Mufflers (991.111.421.03 Left / 991.111.422.03 Right — NON-PSE!)
+    # 2. Contoured Vertical Ribbed Side Mufflers (991.111.421.03 Left / 991.111.422.03 Right — NON-PSE!)
     #    Tucked cleanly in rear bumper side pockets, outboard of BIW crash flange (|X|>0.559), below crash beam (Y<0.439)
     "SM_X": 0.638,          # |X| in [0.580, 0.696]
-    "SM_Y": -1.835,         # Z in [-1.943, -1.727] -> cleanly behind rear tire (-1.570) & above cat!
-    "SM_Z": 0.300,          # Y in [0.174, 0.432] -> 174 mm ground clearance & 7 mm clear below BIW crash beam (0.439)!
+    "SM_Y": -1.835,         # Z in [-1.939, -1.731] -> cleanly behind rear tire (-1.570) & above cat!
+    "SM_Z": 0.302,          # Y in [0.180, 0.428] -> 180 mm ground clearance & 11 mm clear below BIW crash beam (0.439)!
     "SM_HX": 0.056,         # half-thickness (112 mm thick)
-    "SM_HY": 0.106,         # half-length (212 mm fore-aft — Round 2 side profile fit!)
-    "SM_HZ": 0.125,         # half-height (250 mm tall — authentic vertical clamshell per pelican_bumper_off_R34!)
-    "SM_R": 0.040,          # corner rounding radius
+    "SM_HY": 0.102,         # half-length (204 mm fore-aft)
+    "SM_HZ": 0.122,         # half-height (244 mm tall — authentic contoured clamshell per 03_ref_left & redline_smL!)
+    "SM_R": 0.044,          # generous pillowed corner rounding radius
     "SM_YAW_DEG": -6.5,     # subtle rear bumper corner toe-in
     "SM_ROLL_DEG": 2.0,     # slight outward cant
 
-    # 3. 3-into-1 Cylinder-Head Exhaust Flange — BOLTED TO REAL-LENGTH MA1.03 CYLINDERS 1-6 (118 mm pitch!)
-    "FL_X": 0.210,          # centered under MA1.03 cylinder head (X in [0.118, 0.281])
+    # 3. 3-into-1 Cylinder-Head Exhaust Flange — BOLTED TO REAL-HEIGHT MA1.03 EXHAUST PORTS (Y=0.302m, 118 mm pitch!)
+    "FL_X": 0.200,          # exact match to MA1.03 EXHAUST_PORT_X = 0.200 m
     "FL_Y": -1.580,         # middle cylinder Z -> exact ports at [-1.698, -1.580, -1.462]!
-    "FL_Z": 0.265,          # flange top 0.2705 -> 4 mm flush gasket clearance under MA1.03 bank (0.2745)
+    "FL_Z": 0.282,          # tilted 11-deg flange top 0.2936 -> crisp 5mm gasket gap under MA1.03 exhaust studs (0.2985m)!
     "FL_PORT_DY": 0.118,    # exact 118 mm Porsche 9A1 / MA1.03 bore spacing
-    "FL_TILT_DEG": 6.0,
-    "PRIM_R": 0.0195,       # 39 mm OD circular tubular primary runners
+    "FL_TILT_DEG": 11.0,    # authentic outward exhaust flange cant matching 02_ref_front!
+    "PRIM_R": 0.0200,       # 40 mm OD circular mandrel-bent tubular primary runners
 
     # 4. Catalytic Converter Barrel (991.113.411.02/.04 L & 991.113.412.02/.04 R)
     "CAT_X": 0.402,         # outboard of cylinder bank / below valve cover & ahead of side muffler
@@ -367,31 +370,37 @@ def build_header_cat_v7(side: float, mats):
     for t, r in ((-0.022, 0.0355), (0.034, cat_r + 0.0008), (cat_len - 0.034, cat_r + 0.0008), (cat_len + 0.002, P["PIPE_R"] + 0.001)):
         add_weld(bm, cat_origin + cat_ax * t, cat_ax, r, bead_r=0.0030)
 
-    # Pre-cat & Post-cat O2 sensor bungs (canted outboard cleanly clear of valve covers!)
+    # Pre-cat & Post-cat Bosch LSU/LSF O2 Lambda Sensors with 22mm hex collars, rubber strain boots & curved pigtail leads!
     o2_top_dir = V((side * 0.72, 0.0, 0.70)).normalized()
     o2_top_c = cat_origin + cat_ax * (cat_len * 0.45) + o2_top_dir * (cat_r - 0.002)
-    add_lathe(bm, [(0.0105, 0.0), (0.0105, 0.011), (0.0080, 0.012), (0.0080, 0.022)], o2_top_c, o2_top_dir, MAT_HARDWARE, nseg=6, cap1=True, smooth=False)
-    add_lathe(bm, [(0.0055, 0.022), (0.0055, 0.032)], o2_top_c, o2_top_dir, MAT_SOOT, nseg=16, cap1=True)
+    add_lathe(bm, [(0.0110, 0.0), (0.0110, 0.012), (0.0084, 0.013), (0.0084, 0.025)], o2_top_c, o2_top_dir, MAT_HARDWARE, nseg=6, cap1=True, smooth=False)
+    add_lathe(bm, [(0.0068, 0.024), (0.0062, 0.036), (0.0046, 0.041)], o2_top_c, o2_top_dir, MAT_RUBBER, nseg=16, cap1=True)
+    o2_top_tip = o2_top_c + o2_top_dir * 0.039
+    add_tube(bm, [o2_top_tip, o2_top_tip + V((side * 0.010, 0.020, 0.016)), o2_top_tip + V((-side * 0.014, 0.052, 0.022))], 0.0032, mat_idx=MAT_RUBBER, spline=True, nseg=10)
 
     o2_out_dir = V((side * 0.85, -0.25, -0.45)).normalized()
     o2_out_c = cat_origin + cat_ax * (cat_len - 0.014) + o2_out_dir * (cat_r * 0.72)
-    add_lathe(bm, [(0.0095, 0.0), (0.0095, 0.012), (0.0072, 0.014), (0.0072, 0.024)], o2_out_c, o2_out_dir, MAT_HARDWARE, nseg=6, cap1=True, smooth=False)
+    add_lathe(bm, [(0.0102, 0.0), (0.0102, 0.012), (0.0076, 0.014), (0.0076, 0.026)], o2_out_c, o2_out_dir, MAT_HARDWARE, nseg=6, cap1=True, smooth=False)
+    add_lathe(bm, [(0.0062, 0.025), (0.0056, 0.036), (0.0042, 0.041)], o2_out_c, o2_out_dir, MAT_RUBBER, nseg=16, cap1=True)
+    o2_out_tip = o2_out_c + o2_out_dir * 0.039
+    add_tube(bm, [o2_out_tip, o2_out_tip + V((side * 0.010, 0.018, 0.014)), o2_out_tip + V((-side * 0.008, 0.056, 0.030))], 0.0032, mat_idx=MAT_RUBBER, spline=True, nseg=10)
 
-    # 3 Swept Primary Header Runners dropping cleanly from MA1.03 exhaust ports into 3-into-1 collector!
+    # 3 Deep Sweeping Equal-Length Primary Header Runners ("芭蕉") dropping cleanly ~110mm from MA1.03 ports (Y=0.296)!
+    # Matches 03_ref_left.png & 02_ref_front.png graceful vertical J-hook arcs into 3-into-1 merge collector!
     coll_entry = cat_origin - cat_ax * 0.024
     coll_slots = [
-        V((-side * 0.015, 0.0, -0.013)),
-        V((side * 0.016, 0.0, -0.011)),
-        V((0.0, 0.0, 0.016)),
+        V((-side * 0.016, 0.0, -0.014)),
+        V((side * 0.016, 0.0, -0.012)),
+        V((0.0, 0.0, 0.017)),
     ]
 
     p0_0 = fl_c + u_ax * port_ys[0] - fl_n * 0.004
     pts_r0 = [
         p0_0,
-        p0_0 - fl_n * 0.034,
-        V((side * 0.255, p0_0.y + 0.012, 0.192)),
-        V((side * 0.338, p0_0.y + 0.032, 0.174)),
-        V((side * 0.382, cat_y0 + 0.042, 0.178)),
+        p0_0 - fl_n * 0.048,
+        V((side * 0.242, p0_0.y + 0.010, 0.212)),
+        V((side * 0.326, p0_0.y + 0.026, 0.184)),
+        V((side * 0.382, cat_y0 + 0.044, 0.186)),
         coll_entry + coll_slots[0] + V((0, 0.014, 0)),
         coll_entry + coll_slots[0] - V((0, 0.016, 0)),
     ]
@@ -399,10 +408,10 @@ def build_header_cat_v7(side: float, mats):
     p0_1 = fl_c + u_ax * port_ys[1] - fl_n * 0.004
     pts_r1 = [
         p0_1,
-        p0_1 - fl_n * 0.034,
-        V((side * 0.270, p0_1.y - 0.018, 0.196)),
-        V((side * 0.358, p0_1.y - 0.046, 0.178)),
-        V((side * 0.408, cat_y0 + 0.042, 0.182)),
+        p0_1 - fl_n * 0.052,
+        V((side * 0.258, p0_1.y - 0.022, 0.214)),
+        V((side * 0.352, p0_1.y - 0.052, 0.188)),
+        V((side * 0.408, cat_y0 + 0.044, 0.190)),
         coll_entry + coll_slots[1] + V((0, 0.014, 0)),
         coll_entry + coll_slots[1] - V((0, 0.016, 0)),
     ]
@@ -410,10 +419,10 @@ def build_header_cat_v7(side: float, mats):
     p0_2 = fl_c + u_ax * port_ys[2] - fl_n * 0.004
     pts_r2 = [
         p0_2,
-        p0_2 - fl_n * 0.032,
-        V((side * 0.265, p0_2.y - 0.042, 0.206)),
-        V((side * 0.358, p0_2.y - 0.112, 0.209)),
-        V((side * 0.402, cat_y0 + 0.042, 0.209)),
+        p0_2 - fl_n * 0.048,
+        V((side * 0.255, p0_2.y - 0.046, 0.226)),
+        V((side * 0.352, p0_2.y - 0.118, 0.220)),
+        V((side * 0.402, cat_y0 + 0.044, 0.218)),
         coll_entry + coll_slots[2] + V((0, 0.014, 0)),
         coll_entry + coll_slots[2] - V((0, 0.016, 0)),
     ]
@@ -449,27 +458,45 @@ def build_side_muffler_v7(side: float, mats):
     )
     m_sm = Matrix.Translation(sm_origin) @ rot_sm
 
-    # Vertical stamped ribbed clamshell body
+    # Contoured Vertical Stamped Ribbed Clamshell Body (matches 03_ref_left & redline_smL — NO top/bottom rib notches!)
     old_v, old_f = set(bm.verts), set(bm.faces)
     inner = rounded_box_bm(bm, hx, hy, hz, sm_r, cuts=64)
-    ribs_y = [-0.064, -0.044, 0.044, 0.064]
+    ribs_y = [-0.056, -0.038, 0.038, 0.056]
     seam_verts = set()
     for v in bm.verts:
         if v in old_v:
             continue
         p = v.co.copy()
         n = box_normal(p, inner)
+        # Authentic subtle 991.1 side-muffler trapezoidal contour:
+        #   - Top crown slopes gently downward toward the rear (-Y) following rear bumper curve
+        #   - Bottom-front (+Y, -Z) sweeps gently upward clearing rear wheelhouse/header zone
+        uy = p.y / max(hy, 1e-4)  # -1 = rear, +1 = front
+        uz = p.z / max(hz, 1e-4)  # -1 = bottom, +1 = top
+        z_taper = 0.0
+        if uz > 0.0:
+            z_taper += -0.014 * max(0.0, -uy) * (uz ** 1.2)
+        if uz < 0.0:
+            z_taper += 0.012 * max(0.0, uy) * ((-uz) ** 1.3)
+        # Subtle fore-aft narrowing at upper-front and lower-rear corners for smooth organic silhouette
+        y_scale_local = 1.0 - 0.05 * (uz ** 2)
+        p.y *= y_scale_local
+        p.z += z_taper
+
         disp = 0.0
-        if abs(n.x) > 0.3:
+        fz_side = max(0.0, 1.0 - (abs(p.z) / (hz * 0.86)) ** 3.0)
+        if abs(n.x) > 0.35:
             fy = max(0.0, 1.0 - (p.y / hy) ** 2)
             fz = max(0.0, 1.0 - (p.z / hz) ** 2)
-            disp += 0.0042 * fy * fz * abs(n.x)
-        if abs(n.y) < 0.65:
+            disp += 0.0050 * fy * fz * abs(n.x)
+            # 4 Stamped stiffening ribs STRICTLY on flat outer/inner flanks (fade smoothly to 0 before top/bottom edges!)
+            side_mask = (abs(n.x) ** 1.8) * fz_side
             for ry in ribs_y:
-                disp += 0.0036 * math.exp(-((p.y - ry) / 0.0040) ** 2)
+                disp += 0.0032 * side_mask * math.exp(-((p.y - ry) / 0.0038) ** 2)
+        # Crisp narrow crimped vertical perimeter weld flange seam around circumference
         if abs(n.x) < 0.35:
-            disp += 0.0072 * math.exp(-((p.x - 0.0) / 0.0030) ** 2)
-            if abs(p.x) < 0.0052:
+            disp += 0.0058 * math.exp(-((p.x - 0.0) / 0.0026) ** 2)
+            if abs(p.x) < 0.0048:
                 seam_verts.add(v)
         v.co = p + n * disp
 
@@ -620,9 +647,28 @@ def build_tailpipes_v7(side: float, mats):
     return finalize_subassembly(f"Tailpipes_Quad_{tag}", bm, mats, sharp_deg=44.0)
 
 
+def _calibrate_exhaust_patina(proc_mats):
+    """Warm up OEM stainless exhaust patina to match real heat-cycled 991.1 lift photos (bat_undercar_01 & redline_cm_02)."""
+    patina = {
+        MAT_SHELL: ((0.36, 0.30, 0.24), (0.50, 0.43, 0.35)),
+        MAT_STAINLESS: ((0.38, 0.32, 0.25), (0.52, 0.45, 0.37)),
+        MAT_HEATTINT: ((0.32, 0.23, 0.15), (0.48, 0.36, 0.24)),
+        MAT_WELD: ((0.22, 0.14, 0.08), (0.34, 0.22, 0.13)),
+    }
+    for idx, (ca, cb) in patina.items():
+        if idx >= len(proc_mats):
+            continue
+        nt = proc_mats[idx].node_tree
+        for n in nt.nodes:
+            if n.type == "VALTORGB":
+                n.color_ramp.elements[0].color = (*ca, 1.0)
+                n.color_ramp.elements[1].color = (*cb, 1.0)
+
+
 def build_exhaust_v7():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     proc_mats = v4.build_procedural_materials()
+    _calibrate_exhaust_patina(proc_mats)
     objs = [
         build_center_premuffler_v7(proc_mats),
         build_header_cat_v7(-1.0, proc_mats),

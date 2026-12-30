@@ -120,23 +120,24 @@ P = {
     "boot_r_in": 0.032,
     "boot_r_out": 0.017,
 
-    # Servo motor (+X side, tucked behind rack) & ECU box
+    # LHD (PR 098, 991.347.011.14) Electric Servo motor (-X passenger side, tucked behind rack) & ECU box
     "motor_z": 1.230,
     "motor_y": 0.244,
-    "motor_x0": 0.024,
-    "motor_x1": 0.194,
+    "motor_x0": -0.194,
+    "motor_x1": -0.024,
     "motor_r": 0.044,
-    "ecu_x0": -0.038,
-    "ecu_x1": 0.030,
-    "belt_x0": 0.158,
-    "belt_x1": 0.244,
+    "ecu_x0": -0.030,
+    "ecu_x1": 0.038,
+    "belt_x0": -0.244,
+    "belt_x1": -0.158,
     "belt_r": 0.042,
 
-    # Pinion tower & angled steering column input stub (strictly beneath 64L fuel tank y_floor=0.328!)
-    "pinion_x": -0.184,
-    "pinion_top_x": -0.206,
-    "pinion_top_y": 0.304,
-    "pinion_top_z": 1.292,
+    # LHD Pinion tower & angled steering column input stub on +X (Driver Left!) pointing directly toward
+    # intermediate steering shaft U-joint #2 (+0.236, +0.308, +1.285) strictly beneath 64L fuel tank!
+    "pinion_x": 0.200,
+    "pinion_top_x": 0.236,
+    "pinion_top_y": 0.308,
+    "pinion_top_z": 1.285,
 
     # Front Anti-Roll Bar (sway bar, cleanly below BIW front side members!)
     "arb_r": 0.0145,
@@ -148,15 +149,18 @@ P = {
     "arb_end_y": 0.220,
     "arb_end_z": 1.394,
 
-    # Lower Wishbone (forged aluminum A-arm w/ open center window)
+    # 2-Piece Split Lower Control Arm (REAL 991.1 PET 401-000: Coffin Arm 99134105306 + Diagonal Thrust Arm 991341143)
     "wb_front_x": 0.362,
-    "wb_front_y": 0.184,         # prominent low front horizontal bushing eye
-    "wb_front_z": 1.500,
-    "wb_rear_x": 0.362,
-    "wb_rear_y": 0.188,
-    "wb_rear_z": 1.120,
+    "wb_front_y": 0.184,         # Diagonal thrust arm (#3) forward vertical bushing on front subframe
+    "wb_front_z": 1.495,
+    "wb_rear_x": 0.358,
+    "wb_rear_y": 0.184,          # Transverse coffin arm (#6) inner horizontal bushing on subframe
+    "wb_rear_z": 1.246,
+    "wb_mid_x": 0.542,           # Coffin arm central vertical hydraulic bushing (where thrust arm fork bolts!)
+    "wb_mid_y": 0.178,
+    "wb_mid_z": 1.242,
     "wb_bj_x": 0.658,
-    "wb_bj_y": 0.172,            # lower ball joint cup bottom ~0.138m
+    "wb_bj_y": 0.172,            # Outer lower ball joint cup bottom ~0.142m
     "wb_bj_z": 1.239,
 
     # Front Upright / Steering Knuckle
@@ -314,6 +318,60 @@ def add_curved_rib(bm, pts_car, hw: float, hh: float, mat_idx: int = MAT_CAST_AL
     add_rect_loft(bm, secs, mat_idx=mat_idx, bevel_frac=bevel_frac, smooth=True)
 
 
+def add_forged_ibeam_sweep(bm, pts_car, hw, hh, flange_frac=0.30, web_frac=0.38,
+                           mat_idx: int = MAT_FORGED_ALU, up_car=(0.0, 1.0, 0.0),
+                           samples_per_seg: int = 8, smooth: bool = True):
+    """Sweep a crisp 12-vertex forged-aluminum I-beam cross-section along a Catmull-Rom spline in Car Space.
+    Produces authentic raised forged outer rim flanges & recessed central web shadows from both top & underside."""
+    hw_vals = list(hw) if isinstance(hw, (list, tuple)) else [hw] * len(pts_car)
+    hh_vals = list(hh) if isinstance(hh, (list, tuple)) else [hh] * len(pts_car)
+    c_pts = catmull([V(p) for p in pts_car], samples_per_seg=samples_per_seg) if len(pts_car) >= 3 else [V(p) for p in pts_car]
+    n_c = len(c_pts)
+    up = V(up_car).normalized()
+    fh = 1.0 - flange_frac
+    wf = web_frac
+    # 12-point symmetric forged H/I-beam profile in normalized (u, v) [-1, 1]
+    prof = [
+        (-1.0, -1.0), (1.0, -1.0),
+        (1.0, -fh), (wf, -fh * 0.86),
+        (wf, fh * 0.86), (1.0, fh),
+        (1.0, 1.0), (-1.0, 1.0),
+        (-1.0, fh), (-wf, fh * 0.86),
+        (-wf, -fh * 0.86), (-1.0, -fh),
+    ]
+    old_f = set(bm.faces)
+    rings = []
+    for i, pt in enumerate(c_pts):
+        u_param = i / max(1, n_c - 1)
+        idx_f = u_param * (len(pts_car) - 1)
+        i0 = min(len(pts_car) - 1, int(math.floor(idx_f)))
+        i1 = min(len(pts_car) - 1, i0 + 1)
+        frac = idx_f - i0
+        cur_hw = hw_vals[i0] * (1.0 - frac) + hw_vals[i1] * frac
+        cur_hh = hh_vals[i0] * (1.0 - frac) + hh_vals[i1] * frac
+        if i == 0:
+            t = (c_pts[1] - c_pts[0]).normalized()
+        elif i == n_c - 1:
+            t = (c_pts[-1] - c_pts[-2]).normalized()
+        else:
+            t = (c_pts[i + 1] - c_pts[i - 1]).normalized()
+        u_vec = up.cross(t)
+        u_vec = V((1.0, 0.0, 0.0)) if u_vec.length < 1e-4 else u_vec.normalized()
+        v_vec = t.cross(u_vec).normalized()
+        o = cp(pt.x, pt.y, pt.z)
+        u_b = cd(u_vec.x, u_vec.y, u_vec.z)
+        v_b = cd(v_vec.x, v_vec.y, v_vec.z)
+        rings.append([bm.verts.new(o + u_b * (px * cur_hw) + v_b * (py * cur_hh)) for px, py in prof])
+    n = len(prof)
+    for r0, r1 in zip(rings[:-1], rings[1:]):
+        for k in range(n):
+            k2 = (k + 1) % n
+            bm.faces.new((r0[k], r0[k2], r1[k2], r1[k]))
+    bm.faces.new(list(reversed(rings[0])))
+    bm.faces.new(rings[-1])
+    _tag_new(bm, old_f, mat_idx, smooth=smooth)
+
+
 # =============================================================================
 # OBJECT 1: FRONT SUBFRAME + EPS STEERING RACK + ANTI-ROLL BAR
 # =============================================================================
@@ -327,75 +385,89 @@ def build_front_subframe_steering(mats):
     rx = P["sf_rail_x"]
 
     # -------------------------------------------------------------------------
-    # 1. CAST-ALUMINUM H-FRAME FRONT SUBFRAME (99134108116) WITH OPEN X-BRACE
+    # 1. SCULPTED DIE-CAST ALUMINUM FRONT SUBFRAME (99134108116 — matches pm_991_front_subframe_01.jpg!)
     # -------------------------------------------------------------------------
-    # A. Front transverse crossbeam (slightly raised vs front wishbone bushings per FRONT diff!)
-    add_beam_between(bm, (-rx - 0.025, sf_y + 0.012, fz), (rx + 0.025, sf_y + 0.012, fz),
-                     hw=0.032, hh=sf_hy * 0.92, mat_idx=MAT_CAST_ALU)
-    # Upper & lower perimeter stiffening flanges along front beam (creates crisp edge F1!)
-    add_beam_between(bm, (-rx, sf_y + 0.012 + sf_hy * 0.68, fz + 0.018), (rx, sf_y + 0.012 + sf_hy * 0.68, fz + 0.018),
-                     hw=0.012, hh=0.009, mat_idx=MAT_CAST_ALU)
-    add_beam_between(bm, (-rx, sf_y + 0.012 - sf_hy * 0.68, fz + 0.018), (rx, sf_y + 0.012 - sf_hy * 0.68, fz + 0.018),
-                     hw=0.012, hh=0.009, mat_idx=MAT_CAST_ALU)
+    # A. Sculpted sweeping concave U-arc front crossmember (dips smoothly rearward at center like OEM photo!)
+    front_u_arc = [
+        (-rx - 0.015, sf_y + 0.008, fz),
+        (-0.245,      sf_y + 0.008, fz + 0.004),
+        (-0.145,      sf_y + 0.006, fz - 0.036),
+        (0.0,         sf_y + 0.004, fz - 0.068),
+        (0.145,       sf_y + 0.006, fz - 0.036),
+        (0.245,       sf_y + 0.008, fz + 0.004),
+        (rx + 0.015,  sf_y + 0.008, fz),
+    ]
+    add_curved_rib(bm, front_u_arc, hw=[0.030, 0.028, 0.026, 0.026, 0.026, 0.028, 0.030],
+                   hh=sf_hy * 0.94, mat_idx=MAT_CAST_ALU, samples_per_seg=8)
+    # Crisp cast stiffening rim along front U-arc underside
+    add_curved_rib(bm, [(p[0], p[1] - sf_hy * 0.72, p[2] + 0.006) for p in front_u_arc],
+                   hw=0.011, hh=0.008, mat_idx=MAT_CAST_ALU, samples_per_seg=8)
 
-    # B. Rear arched transverse bridge (muscular cast U-arch sweeping smoothly into both trailing legs)
+    # B. Main transverse steering-rack bridge & rear concave U-arch (frames twin oval lightening windows!)
+    main_mid_z = 0.5 * (fz + rbz) - 0.012
+    add_beam_between(bm, (-rx, sf_y, main_mid_z), (rx, sf_y, main_mid_z),
+                     hw=0.036, hh=sf_hy * 1.02, mat_idx=MAT_CAST_ALU)
+    # Recessed underside waffle ribs along main transverse bridge
+    for rx_rib in (-0.24, -0.14, -0.04, 0.04, 0.14, 0.24):
+        add_rbox(bm, 0.005, 0.032, sf_hy * 0.88, 0.002,
+                 cmat((rx_rib, sf_y - 0.004, main_mid_z), (1, 0, 0), (0, 1, 0)), MAT_CAST_ALU, cuts=2)
+
     rear_arch = [
         (-rx - 0.016, sf_y, rbz - 0.112),
         (-0.305, sf_y, rbz - 0.042),
-        (-0.165, sf_y, rbz + 0.010),
-        (0.0, sf_y, rbz + 0.024),
-        (0.165, sf_y, rbz + 0.010),
+        (-0.165, sf_y, rbz + 0.014),
+        (0.0, sf_y, rbz + 0.030),
+        (0.165, sf_y, rbz + 0.014),
         (0.305, sf_y, rbz - 0.042),
         (rx + 0.016, sf_y, rbz - 0.112),
     ]
-    add_curved_rib(bm, rear_arch, hw=[0.056, 0.048, 0.040, 0.038, 0.040, 0.048, 0.056],
-                   hh=sf_hy * 1.15, mat_idx=MAT_CAST_ALU, samples_per_seg=8)
-    # Inner lip ridge on rear arch
-    rear_arch_lip = [(p[0], p[1] - sf_hy * 0.72, p[2] - 0.016) for p in rear_arch]
-    add_curved_rib(bm, rear_arch_lip, hw=0.014, hh=0.009, mat_idx=MAT_CAST_ALU, samples_per_seg=8)
+    add_curved_rib(bm, rear_arch, hw=[0.046, 0.040, 0.034, 0.034, 0.034, 0.040, 0.046],
+                   hh=sf_hy * 1.12, mat_idx=MAT_CAST_ALU, samples_per_seg=8)
+    rear_arch_lip = [(p[0], p[1] - sf_hy * 0.72, p[2] - 0.014) for p in rear_arch]
+    add_curved_rib(bm, rear_arch_lip, hw=0.012, hh=0.008, mat_idx=MAT_CAST_ALU, samples_per_seg=8)
 
-    # C. Iconic Central X-Brace Diagonals (creates the 4 open lightening windows seen in TOP & BOTTOM!)
-    x_mid_z = 0.5 * (fz + rbz) - 0.006
+    # C. Sculpted Center Triangular Web & Twin Oval Lightening Window Frames (exact pm_991_front_subframe_01.jpg!)
     for s in (-1.0, 1.0):
-        # Diagonal from front corner (+s) through center to rear-opposite (-s)
-        diag_pts = [
-            (s * 0.245, sf_y, fz - 0.015),
-            (s * 0.125, sf_y, x_mid_z + 0.068),
-            (0.0, sf_y, x_mid_z),
-            (-s * 0.145, sf_y, rbz + 0.034),
-            (-s * 0.275, sf_y, rbz - 0.006),
-        ]
-        add_curved_rib(bm, diag_pts, hw=0.026, hh=sf_hy * 0.94, mat_idx=MAT_CAST_ALU, samples_per_seg=6)
-        # Sculpted underside flange ribs along the X-brace
-        diag_lo = [(p[0], sf_y - sf_hy * 0.74, p[2]) for p in diag_pts]
-        add_curved_rib(bm, diag_lo, hw=0.011, hh=0.007, mat_idx=MAT_CAST_ALU, samples_per_seg=6)
+        # Diagonal gusset rib framing inner edge of each oval window
+        add_beam_between(bm, (s * 0.135, sf_y + 0.003, fz - 0.044), (s * 0.055, sf_y, main_mid_z + 0.022),
+                         hw=0.020, hh=sf_hy * 0.90, mat_idx=MAT_CAST_ALU)
+        # Outer diagonal rib framing outer edge of oval window
+        add_beam_between(bm, (s * 0.275, sf_y + 0.005, fz - 0.006), (s * 0.285, sf_y, main_mid_z + 0.010),
+                         hw=0.024, hh=sf_hy * 0.98, mat_idx=MAT_CAST_ALU)
+        # Twin rectangular underside service-slot pockets behind main beam (seen in pm_991_front_subframe_01.jpg!)
+        add_rbox(bm, 0.026, 0.022, sf_hy * 0.92, 0.004,
+                 cmat((s * 0.185, sf_y - 0.002, main_mid_z - 0.042), (1, 0, 0), (0, 1, 0)), MAT_CAST_ALU, cuts=2)
+        add_rbox(bm, 0.014, 0.012, sf_hy * 0.98, 0.002,
+                 cmat((s * 0.185, sf_y - 0.002, main_mid_z - 0.042), (1, 0, 0), (0, 1, 0)), MAT_CAVITY, cuts=2)
 
-    # Central X-junction reinforcement ring / small triangle pocket frame (visible in 06 BOTTOM)
-    add_beam_between(bm, (-0.082, sf_y, rbz + 0.046), (0.082, sf_y, rbz + 0.046),
-                     hw=0.016, hh=sf_hy * 0.86, mat_idx=MAT_CAST_ALU)
-    add_rbox(bm, 0.042, 0.028, sf_hy * 0.94, 0.008, cmat((0.0, sf_y, x_mid_z), (1, 0, 0), (0, 1, 0)), MAT_CAST_ALU, cuts=3)
-    # Four underside & top service bolt bosses flanking rear arch (seen in 05 TOP & 06 BOTTOM!)
+    # Central small triangular pocket frame at nose apex (pm_991_front_subframe_01.jpg!)
+    add_beam_between(bm, (-0.068, sf_y, main_mid_z + 0.046), (0.068, sf_y, main_mid_z + 0.046),
+                     hw=0.015, hh=sf_hy * 0.88, mat_idx=MAT_CAST_ALU)
     for bx_s in (-0.235, -0.115, 0.115, 0.235):
-        bz_s = rbz + (0.012 if abs(bx_s) < 0.15 else -0.014)
+        bz_s = rbz + (0.016 if abs(bx_s) < 0.15 else -0.012)
         add_cyl(bm, cp(bx_s, sf_y - sf_hy * 1.15, bz_s), cp(bx_s, sf_y + sf_hy * 1.15, bz_s),
                 0.015, 0.015, MAT_CAST_ALU, nseg=16)
         add_cyl(bm, cp(bx_s, sf_y - sf_hy * 1.18, bz_s), cp(bx_s, sf_y + sf_hy * 1.18, bz_s),
                 0.006, 0.006, MAT_CAVITY, nseg=12)
 
-    # Inner cradle vertical side beams closing the left & right X-windows cleanly
+    # D. Sculpted Pocketed Side Rails (I/U-channel outer & inner flange ribs instead of blocky solid slabs!)
     for s in (-1.0, 1.0):
-        add_beam_between(bm, (s * 0.285, sf_y, fz - 0.010), (s * 0.295, sf_y, rbz + 0.010),
-                         hw=0.030, hh=sf_hy * 1.12, mat_idx=MAT_CAST_ALU)
-        # Outer main cast longitudinal rail (connects front & rear wishbone clevis mounts)
-        add_beam_between(bm, (s * rx, sf_y + 0.004, fz + 0.005), (s * (rx + 0.014), sf_y + 0.002, rbz - 0.090),
-                         hw=0.048, hh=sf_hy * 1.32, mat_idx=MAT_CAST_ALU)
-        # Bridge gussets between inner & outer side rail
-        add_beam_between(bm, (s * 0.285, sf_y, fz - 0.035), (s * rx, sf_y, fz - 0.035),
-                         hw=0.030, hh=sf_hy * 1.05, mat_idx=MAT_CAST_ALU)
-        add_beam_between(bm, (s * 0.295, sf_y, rbz + 0.005), (s * (rx + 0.012), sf_y, rbz - 0.025),
-                         hw=0.034, hh=sf_hy * 1.15, mat_idx=MAT_CAST_ALU)
+        # Inner rail flange
+        add_beam_between(bm, (s * 0.292, sf_y, fz - 0.005), (s * 0.305, sf_y, rbz - 0.040),
+                         hw=0.022, hh=sf_hy * 1.16, mat_idx=MAT_CAST_ALU)
+        # Outer rail flange
+        add_beam_between(bm, (s * (rx + 0.012), sf_y + 0.002, fz - 0.002), (s * (rx + 0.022), sf_y + 0.002, rbz - 0.085),
+                         hw=0.020, hh=sf_hy * 1.18, mat_idx=MAT_CAST_ALU)
+        # Recessed upper structural web deck tying inner & outer rail flanges together (creates deep underside pocket!)
+        add_beam_between(bm, (s * (rx - 0.024), sf_y + sf_hy * 0.52, fz - 0.010),
+                         (s * (rx - 0.012), sf_y + sf_hy * 0.52, rbz - 0.068),
+                         hw=0.044, hh=sf_hy * 0.44, mat_idx=MAT_CAST_ALU)
+        # Sculpted transverse cast stiffening ribs across the recessed side-rail pocket!
+        for z_rib in (fz - 0.042, 1.385, 1.310, 1.195, rbz - 0.032):
+            add_rbox(bm, 0.042, 0.007, sf_hy * 0.96, 0.002,
+                     cmat((s * (rx - 0.020), sf_y - 0.002, z_rib), (1, 0, 0), (0, 1, 0)), MAT_CAST_ALU, cuts=2)
 
-        # Front elastomer body-mount bushing boss (clearly visible in 06 BOTTOM & 05 TOP)
+        # Front elastomer body-mount bushing boss (clearly visible in 06 BOTTOM & pm_991_front_subframe_01.jpg)
         add_bushing_eye(
             bm,
             (s * P["sf_front_bsh_x"], sf_y, P["sf_front_bsh_z"]),
@@ -406,9 +478,8 @@ def build_front_subframe_steering(mats):
             r_bore=0.010,
             mat_outer=MAT_CAST_ALU,
         )
-        # Gusset connecting front bushing boss to X-brace and front beam
         add_beam_between(bm, (s * P["sf_front_bsh_x"], sf_y, P["sf_front_bsh_z"]),
-                         (s * 0.245, sf_y, fz - 0.015), hw=0.018, hh=sf_hy * 0.90, mat_idx=MAT_CAST_ALU)
+                         (s * 0.255, sf_y, fz - 0.012), hw=0.018, hh=sf_hy * 0.90, mat_idx=MAT_CAST_ALU)
 
         # Forward anti-roll bar mount ear projecting ahead of front beam
         ear_x = s * P["arb_clamp_x"]
@@ -418,19 +489,26 @@ def build_front_subframe_steering(mats):
                 cp(ear_x, sf_y + 0.028, P["sf_front_ear_z"] - 0.018), 0.022, 0.022, MAT_CAST_ALU, nseg=20)
         add_bolt_c(bm, cp(ear_x, sf_y + 0.028, P["sf_front_ear_z"] - 0.018), cd(0, 1, 0), size=0.0065, head_h=0.006, shank=0.0)
 
-        # Front & rear wishbone clevis forks on outer side rail (straddling wishbone bushings)
-        for wz, wx in ((P["wb_front_z"], P["wb_front_x"]), (P["wb_rear_z"], P["wb_rear_x"])):
-            # Front and rear vertical clevis cheeks
-            for dz in (-0.044, 0.044):
-                add_rbox(bm, 0.036, 0.010, 0.032, 0.004,
-                         cmat((s * (wx + 0.010), sf_y - 0.006, wz + dz), (1, 0, 0), (0, 1, 0)),
-                         MAT_CAST_ALU, cuts=3)
-            # Top bridge over clevis
-            add_rbox(bm, 0.034, 0.048, 0.012, 0.004,
-                     cmat((s * (wx + 0.006), sf_y + 0.026, wz), (1, 0, 0), (0, 1, 0)),
+        # 1) Forward Thrust-Arm Mounting Pocket (vertical bolt boss at Z=1.495 for PET #3 diagonal arm!)
+        tx_f, ty_f, tz_f = s * P["wb_front_x"], P["wb_front_y"], P["wb_front_z"]
+        add_cyl(bm, cp(tx_f, ty_f + 0.020, tz_f), cp(tx_f, ty_f + 0.042, tz_f), 0.036, 0.034, MAT_CAST_ALU, nseg=24)
+        add_cyl(bm, cp(tx_f, ty_f - 0.038, tz_f), cp(tx_f, ty_f - 0.026, tz_f), 0.026, 0.026, MAT_HARDWARE, nseg=20)
+        add_bolt_c(bm, cp(tx_f, ty_f - 0.038, tz_f), cd(0, -1, 0), size=0.010, head_h=0.008, shank=0.0)
+
+        # 2) Mid-Axle Coffin-Arm Double-Shear Clevis Fork (horizontal Z-bolt at Z=1.246 for PET #6 coffin arm!)
+        cx_c, cy_c, cz_c = s * P["wb_rear_x"], P["wb_rear_y"], P["wb_rear_z"]
+        for dz in (-0.044, 0.044):
+            add_rbox(bm, 0.034, 0.009, 0.030, 0.004,
+                     cmat((cx_c + s * 0.008, cy_c - 0.004, cz_c + dz), (1, 0, 0), (0, 1, 0)),
                      MAT_CAST_ALU, cuts=3)
-            # Pivot bolt head on clevis face
-            add_bolt_c(bm, cp(s * (wx + 0.010), sf_y - 0.008, wz + 0.052), cd(0, 0, 1), size=0.008, head_h=0.007, shank=0.0)
+        add_rbox(bm, 0.034, 0.048, 0.011, 0.004,
+                 cmat((cx_c + s * 0.004, cy_c + 0.025, cz_c), (1, 0, 0), (0, 1, 0)),
+                 MAT_CAST_ALU, cuts=3)
+        # Eccentric camber-washer & hex bolt on front & rear faces of coffin-arm clevis!
+        add_cyl(bm, cp(cx_c + s * 0.008, cy_c - 0.004, cz_c + 0.052),
+                cp(cx_c + s * 0.008, cy_c - 0.004, cz_c + 0.057), 0.018, 0.018, MAT_HARDWARE, nseg=20)
+        add_bolt_c(bm, cp(cx_c + s * 0.008, cy_c - 0.004, cz_c + 0.057), cd(0, 0, 1), size=0.009, head_h=0.007, shank=0.0)
+        add_bolt_c(bm, cp(cx_c + s * 0.008, cy_c - 0.004, cz_c - 0.052), cd(0, 0, -1), size=0.0085, head_h=0.006, shank=0.0)
 
         # Raised steering rack mounting tower + rubber harness clip on top of subframe
         add_rbox(bm, 0.026, 0.044, 0.034, 0.006,
@@ -592,25 +670,25 @@ def build_front_subframe_steering(mats):
         add_cyl(bm, cp(mx, sf_y + 0.005, rz + 0.035), cp(mx, ry + 0.015, rz + 0.035), 0.016, 0.016, MAT_CAST_ALU, nseg=16)
         add_bolt_c(bm, cp(mx, ry + 0.015, rz + 0.035), cd(0, 1, 0), size=0.006, head_h=0.006, shank=0.0)
 
-    # +X Belt-drive / Ball-nut drum housing (00 HERO, 05 TOP, 06 BOTTOM)
+    # -X (Passenger-Side LHD) Belt-drive / Ball-nut drum housing
     bx0, bx1, br = P["belt_x0"], P["belt_x1"], P["belt_r"]
-    add_cyl(bm, cp(bx0, ry, rz), cp(bx1, ry, rz), br, br * 0.94, MAT_CAST_ALU, nseg=28)
+    add_cyl(bm, cp(bx0, ry, rz), cp(bx1, ry, rz), br * 0.94, br, MAT_CAST_ALU, nseg=28)
     # Collar flanges & cast ribs on belt-drive housing
     for xf in (bx0, 0.5 * (bx0 + bx1), bx1):
         add_cyl(bm, cp(xf - 0.006, ry, rz), cp(xf + 0.006, ry, rz), br * 1.12, br * 1.12, MAT_CAST_ALU, nseg=28)
     # Rear bridge neck joining belt-drive drum to offset electric servo motor
     mz = P["motor_z"]
     my = P["motor_y"]
-    add_beam_between(bm, (0.5 * (bx0 + bx1), ry, rz), (P["motor_x1"] + 0.012, my, mz),
+    add_beam_between(bm, (0.5 * (bx0 + bx1), ry, rz), (P["motor_x0"] - 0.012, my, mz),
                      hw=0.036, hh=0.034, mat_idx=MAT_CAST_ALU)
     # Belt-drive rear pulley cover cap
-    add_cyl(bm, cp(P["motor_x1"] - 0.005, my, mz), cp(P["motor_x1"] + 0.042, my, mz),
+    add_cyl(bm, cp(P["motor_x0"] + 0.005, my, mz), cp(P["motor_x0"] - 0.042, my, mz),
             P["motor_r"] * 0.84, P["motor_r"] * 0.72, MAT_CAST_ALU, nseg=24)
-    # Small boss behind belt pulley (seen in 00 HERO)
-    add_cyl(bm, cp(P["motor_x1"] + 0.036, my - 0.005, mz - 0.022), cp(P["motor_x1"] + 0.062, my - 0.005, mz - 0.022),
+    # Small boss behind belt pulley
+    add_cyl(bm, cp(P["motor_x0"] - 0.036, my - 0.005, mz - 0.022), cp(P["motor_x0"] - 0.062, my - 0.005, mz - 0.022),
             0.018, 0.014, MAT_CAST_ALU, nseg=16)
 
-    # Offset Electric Servo Motor cylinder (+X side, behind rack)
+    # Offset Electric Servo Motor cylinder (-X passenger side, behind rack)
     mx0, mx1, mr = P["motor_x0"], P["motor_x1"], P["motor_r"]
     add_cyl(bm, cp(mx0, my, mz), cp(mx1, my, mz), mr, mr, MAT_FORGED_ALU, nseg=32)
     # Motor housing flange rings & longitudinal tie bolts
@@ -622,10 +700,10 @@ def build_front_subframe_steering(mats):
         oz = math.cos(ang) * (mr * 1.03)
         add_cyl(bm, cp(mx0, my + oy, mz + oz), cp(mx1, my + oy, mz + oz), 0.0045, 0.0045, MAT_HARDWARE, nseg=10)
     # Support foot connecting motor underside to subframe bridge
-    add_beam_between(bm, (0.110, sf_y + 0.005, rbz + 0.025), (0.110, my - mr * 0.6, mz),
+    add_beam_between(bm, (-0.110, sf_y + 0.005, rbz + 0.025), (-0.110, my - mr * 0.6, mz),
                      hw=0.020, hh=0.018, mat_idx=MAT_CAST_ALU)
 
-    # Matte-Black Composite ECU Housing bolted to -X end of servo motor
+    # Matte-Black Composite ECU Housing bolted to +X end of servo motor
     ex0, ex1 = P["ecu_x0"], P["ecu_x1"]
     ecu_cx = 0.5 * (ex0 + ex1)
     ecu_hx = 0.5 * (ex1 - ex0)
@@ -636,24 +714,24 @@ def build_front_subframe_steering(mats):
         fx = ex0 + 0.010 + k * 0.011
         add_rbox(bm, 0.0025, mr * 1.04, mr * 1.07, 0.001,
                  cmat((fx, my, mz), (1, 0, 0), (0, 1, 0)), MAT_COMPOSITE, cuts=2)
-    # Twin connector sockets protruding from -X face of ECU
+    # Twin connector sockets protruding from +X face of ECU toward LHD pinion torque sensor
     for dz_c in (-0.016, 0.016):
         add_rbox(bm, 0.016, 0.013, 0.016, 0.003,
-                 cmat((ex0 - 0.012, my, mz + dz_c), (1, 0, 0), (0, 1, 0)), MAT_COMPOSITE, cuts=2)
+                 cmat((ex1 + 0.012, my, mz + dz_c), (1, 0, 0), (0, 1, 0)), MAT_COMPOSITE, cuts=2)
 
-    # Twin curved power/sensor harness cables looping from ECU to pinion torque sensor (-X)
+    # Twin curved power/sensor harness cables looping from ECU to LHD (+X) pinion torque sensor
     px = P["pinion_x"]
     for dy_w, dz_w, m_w in ((0.008, 0.012, MAT_RUBBER), (-0.006, 0.016, MAT_DARK_STEEL)):
         wire_pts = [
-            cp(ex0 - 0.022, my + dy_w, mz + dz_w),
-            cp(ex0 - 0.055, my + dy_w + 0.004, mz + dz_w + 0.018),
-            cp(0.5 * (ex0 + px), ry + 0.015 + dy_w, 0.5 * (mz + rz) - 0.010),
-            cp(px + 0.030, ry + 0.030 + dy_w, rz - 0.018),
-            cp(px + 0.008, ry + 0.036, rz - 0.008),
+            cp(ex1 + 0.022, my + dy_w, mz + dz_w),
+            cp(ex1 + 0.055, my + dy_w + 0.004, mz + dz_w + 0.018),
+            cp(0.5 * (ex1 + px), ry + 0.015 + dy_w, 0.5 * (mz + rz) - 0.010),
+            cp(px - 0.030, ry + 0.030 + dy_w, rz - 0.018),
+            cp(px - 0.008, ry + 0.036, rz - 0.008),
         ]
         add_tube_c(bm, wire_pts, 0.0048, mat_idx=m_w, spline=True, nseg=10)
 
-    # -X Pinion Housing & Angled Splined Steering Column Input Stub (verified -X across ALL 7 views!)
+    # +X (LHD Driver-Side!) Pinion Housing & Angled Splined Steering Column Input Stub
     p_pin0 = cp(px, ry - 0.010, rz)
     p_pin_top = cp(P["pinion_top_x"], P["pinion_top_y"], P["pinion_top_z"])
     pin_dir = (p_pin_top - p_pin0).normalized()
@@ -765,85 +843,184 @@ def build_front_corner(side: float, mats):
     hx = P["hub_x"]
 
     # -------------------------------------------------------------------------
-    # 1. FORGED ALUMINUM LOWER WISHBONE & CASTER THRUST ARM (99134105306)
+    # 1. AUTHENTIC 991.1 2-PIECE SPLIT LOWER CONTROL ARM (PET 401-000 #6 + #3!)
+    #    Matches real BaT underbody photos img_052.jpg, img_112.jpg & sm_991341053!
     # -------------------------------------------------------------------------
-    f_bsh = (side * P["wb_front_x"], P["wb_front_y"], P["wb_front_z"])
-    r_bsh = (side * P["wb_rear_x"], P["wb_rear_y"], P["wb_rear_z"])
-    bj = (side * P["wb_bj_x"], P["wb_bj_y"], P["wb_bj_z"])
+    f_bsh = (side * P["wb_front_x"], P["wb_front_y"], P["wb_front_z"])  # Thrust arm forward mount
+    c_in  = (side * P["wb_rear_x"],  P["wb_rear_y"],  P["wb_rear_z"])   # Coffin arm inner mount
+    c_mid = (side * P["wb_mid_x"],   P["wb_mid_y"],   P["wb_mid_z"])    # Coffin arm central vertical bushing
+    bj    = (side * P["wb_bj_x"],    P["wb_bj_y"],    P["wb_bj_z"])     # Outer lower ball joint
 
-    # Front & rear horizontal rubber-metal wishbone bushings (nested inside subframe clevis forks)
-    add_bushing_eye(bm, f_bsh, (0.0, 0.0, 1.0), length=0.076, r_alu=0.035, r_rub=0.024, r_bore=0.012, mat_outer=MAT_FORGED_ALU)
-    add_bushing_eye(bm, r_bsh, (0.0, 0.0, 1.0), length=0.074, r_alu=0.032, r_rub=0.022, r_bore=0.011, mat_outer=MAT_FORGED_ALU)
+    # === PIECE A: TRANSVERSE FORGED "COFFIN ARM" (991.341.053.06, PET #6) ===
+    # Inner horizontal rubber-metal bushing barrel (nested in mid-axle subframe clevis)
+    add_bushing_eye(bm, c_in, (0.0, 0.0, 1.0), length=0.076, r_alu=0.028, r_rub=0.020, r_bore=0.010, mat_outer=MAT_FORGED_ALU)
 
-    # Front curved diagonal caster/thrust blade (sweeping concave arc from front bushing -> ball joint)
-    front_blade = [
-        (side * (P["wb_front_x"] + 0.025), P["wb_front_y"], P["wb_front_z"] - 0.010),
-        (side * 0.455, 0.200, P["wb_front_z"] - 0.082),
-        (side * 0.555, 0.192, P["wb_bj_z"] + 0.072),
-        (side * (P["wb_bj_x"] - 0.015), P["wb_bj_y"] + 0.004, P["wb_bj_z"] + 0.012),
-    ]
-    add_curved_rib(bm, front_blade, hw=[0.028, 0.025, 0.023, 0.028], hh=[0.021, 0.019, 0.018, 0.020],
-                   mat_idx=MAT_FORGED_ALU, samples_per_seg=8)
+    # Central LARGE vertical hydraulic bushing boss (signature 991/981 coffin-arm hub!)
+    mx, my, mz = c_mid
+    add_cyl(bm, cp(mx, my - 0.016, mz), cp(mx, my + 0.016, mz), 0.037, 0.037, MAT_FORGED_ALU, nseg=32)
+    add_cyl(bm, cp(mx, my - 0.019, mz), cp(mx, my + 0.019, mz), 0.032, 0.032, MAT_CAST_ALU, nseg=28)
+    add_cyl(bm, cp(mx, my - 0.021, mz), cp(mx, my + 0.021, mz), 0.026, 0.026, MAT_RUBBER, nseg=28)
+    add_cyl(bm, cp(mx, my - 0.023, mz), cp(mx, my + 0.023, mz), 0.015, 0.015, MAT_HARDWARE, nseg=24)
 
-    # Rear curved lateral wishbone blade (from rear bushing -> ball joint)
-    rear_blade = [
-        (side * (P["wb_rear_x"] + 0.022), P["wb_rear_y"], P["wb_rear_z"] + 0.010),
-        (side * 0.470, 0.198, P["wb_rear_z"] + 0.068),
-        (side * 0.568, 0.192, P["wb_bj_z"] - 0.036),
-        (side * (P["wb_bj_x"] - 0.015), P["wb_bj_y"] + 0.004, P["wb_bj_z"] - 0.010),
-    ]
-    add_curved_rib(bm, rear_blade, hw=[0.028, 0.025, 0.023, 0.028], hh=[0.021, 0.019, 0.018, 0.020],
-                   mat_idx=MAT_FORGED_ALU, samples_per_seg=8)
+    # Sculpted Teardrop / Coffin Outer Perimeter Flanges (front edge + rear edge)
+    # Taper gracefully from inner barrel -> flare smoothly around central boss -> taper to ball-joint cup!
+    for s_fb in (-1.0, 1.0):
+        coffin_rail = [
+            (side * (P["wb_rear_x"] + 0.012), P["wb_rear_y"], P["wb_rear_z"] + s_fb * 0.020),
+            (side * 0.435,                    0.181,          1.244 + s_fb * 0.027),
+            (side * 0.505,                    0.179,          1.243 + s_fb * 0.037),
+            (side * (P["wb_mid_x"] + 0.010),  P["wb_mid_y"],  P["wb_mid_z"] + s_fb * 0.040),
+            (side * 0.605,                    0.175,          1.240 + s_fb * 0.031),
+            (side * (P["wb_bj_x"] - 0.008),   P["wb_bj_y"],   P["wb_bj_z"] + s_fb * 0.020),
+        ]
+        add_forged_ibeam_sweep(
+            bm, coffin_rail,
+            hw=[0.0085, 0.0085, 0.0090, 0.0095, 0.0085, 0.0080],
+            hh=[0.0145, 0.0155, 0.0165, 0.0165, 0.0150, 0.0135],
+            flange_frac=0.32, web_frac=0.44, mat_idx=MAT_FORGED_ALU, samples_per_seg=8,
+        )
 
-    # Internal forged cross-brace rib framing the open triangular lightening window (seen in 00 HERO & 06 BOTTOM!)
-    add_beam_between(bm, (side * 0.455, 0.200, P["wb_front_z"] - 0.095), (side * 0.470, 0.198, P["wb_rear_z"] + 0.078),
-                     hw=0.015, hh=0.014, mat_idx=MAT_FORGED_ALU)
-    add_beam_between(bm, (side * 0.545, 0.194, P["wb_bj_z"] + 0.062), (side * 0.555, 0.192, P["wb_bj_z"] - 0.034),
-                     hw=0.014, hh=0.013, mat_idx=MAT_FORGED_ALU)
-    # Recessed forged web pocket plate near outer apex (gives crisp forged I-beam shadow!)
-    add_beam_between(bm, (side * 0.555, 0.212, 1.248), (side * (P["wb_bj_x"] - 0.015), P["wb_bj_y"] + 0.002, P["wb_bj_z"]),
-                     hw=0.024, hh=0.009, mat_idx=MAT_FORGED_ALU)
+    # Recessed central forged web floor between inner bushing and central vertical bushing
+    # Built as twin side web bands + cross bridges framing TWO real open lightening holes (sm_991341053!)
+    add_beam_between(bm, (side * 0.378, 0.182, 1.245), (side * 0.412, 0.181, 1.244),
+                     hw=0.018, hh=0.0045, mat_idx=MAT_FORGED_ALU)
+    add_beam_between(bm, (side * 0.434, 0.181, 1.244), (side * 0.468, 0.180, 1.243),
+                     hw=0.025, hh=0.0045, mat_idx=MAT_FORGED_ALU)
+    add_beam_between(bm, (side * 0.496, 0.179, 1.243), (side * 0.514, 0.179, 1.242),
+                     hw=0.031, hh=0.0050, mat_idx=MAT_FORGED_ALU)
+    # Side web shelves framing the two lightening holes (at X=0.423 & X=0.482) cleanly!
+    for s_fb in (-1.0, 1.0):
+        add_beam_between(bm, (side * 0.408, 0.181, 1.244 + s_fb * 0.016),
+                         (side * 0.442, 0.180, 1.244 + s_fb * 0.019),
+                         hw=0.008, hh=0.0045, mat_idx=MAT_FORGED_ALU)
+        add_beam_between(bm, (side * 0.462, 0.180, 1.243 + s_fb * 0.022),
+                         (side * 0.504, 0.179, 1.243 + s_fb * 0.026),
+                         hw=0.010, hh=0.0045, mat_idx=MAT_FORGED_ALU)
+    # Recessed outer web + 4 sculpted radial strengthening ribs between central bushing and outer ball joint (img_052.jpg!)
+    add_beam_between(bm, (side * 0.568, 0.176, 1.241), (side * 0.642, 0.173, 1.239),
+                     hw=0.025, hh=0.0050, mat_idx=MAT_FORGED_ALU)
+    for z_r0, z_r1 in ((0.026, 0.016), (-0.026, -0.016), (0.012, 0.008), (-0.012, -0.008)):
+        add_beam_between(bm, (side * 0.568, 0.176, 1.241 + z_r0), (side * 0.638, 0.173, 1.239 + z_r1),
+                         hw=0.0038, hh=0.0110, mat_idx=MAT_FORGED_ALU)
 
-    # Outer Lower Ball-Joint Socket, Black Rubber Dust Boot & Tapered Stud
+    # Small ride-height sensor / caster mounting lug on rear rim of coffin arm
+    add_rbox(bm, 0.012, 0.009, 0.008, 0.002,
+             cmat((side * 0.448, 0.182, 1.210), (1, 0, 0), (0, 1, 0)), MAT_FORGED_ALU, cuts=2)
+
+    # Outer Lower Ball-Joint Socket, Black Rubber Dust Boot, Retaining Wire & Tapered Stud
     bj_c = cp(*bj)
-    add_cyl(bm, bj_c - cd(0, 1, 0) * 0.026, bj_c + cd(0, 1, 0) * 0.014, 0.025, 0.028, MAT_FORGED_ALU, nseg=24)
-    # Rounded bottom cap of ball joint
-    add_cyl(bm, bj_c - cd(0, 1, 0) * 0.036, bj_c - cd(0, 1, 0) * 0.024, 0.017, 0.025, MAT_FORGED_ALU, nseg=22)
-    # Black rubber dust boot
-    add_cyl(bm, bj_c + cd(0, 1, 0) * 0.012, bj_c + cd(0, 1, 0) * 0.038, 0.024, 0.019, MAT_RUBBER, nseg=22)
-    # Ball-joint stud entering upright lower boss
-    add_cyl(bm, bj_c + cd(0, 1, 0) * 0.035, bj_c + cd(0, 1, 0) * 0.072, 0.013, 0.013, MAT_HARDWARE, nseg=16)
+    add_cyl(bm, bj_c - cd(0, 1, 0) * 0.022, bj_c + cd(0, 1, 0) * 0.014, 0.025, 0.027, MAT_FORGED_ALU, nseg=26)
+    add_cyl(bm, bj_c - cd(0, 1, 0) * 0.031, bj_c - cd(0, 1, 0) * 0.020, 0.017, 0.025, MAT_FORGED_ALU, nseg=22)
+    add_cyl(bm, bj_c + cd(0, 1, 0) * 0.012, bj_c + cd(0, 1, 0) * 0.036, 0.024, 0.018, MAT_RUBBER, nseg=24)
+    # Retaining clamp ring on boot
+    add_cyl(bm, bj_c + cd(0, 1, 0) * 0.015, bj_c + cd(0, 1, 0) * 0.019, 0.0252, 0.0252, MAT_BRASS, nseg=22)
+    add_cyl(bm, bj_c + cd(0, 1, 0) * 0.034, bj_c + cd(0, 1, 0) * 0.072, 0.0125, 0.0125, MAT_HARDWARE, nseg=16)
+
+    # === PIECE B: DIAGONAL FORGED CASTER / THRUST ARM ("TUNING FORK", 991.341.143, PET #3) ===
+    # Forward large vertical elastomer bushing bolted into front subframe pocket
+    add_bushing_eye(bm, f_bsh, (0.0, 1.0, 0.0), length=0.052, r_alu=0.034, r_rub=0.024, r_bore=0.011, mat_outer=MAT_FORGED_ALU)
+
+    # Sculpted curved forged I-beam diagonal thrust arm shaft sweeping forward-inward (img_052.jpg & img_112.jpg!)
+    thrust_ctrl = [
+        (side * (P["wb_front_x"] + 0.014), P["wb_front_y"], P["wb_front_z"] - 0.018),
+        (side * 0.422,                     0.183,           1.418),
+        (side * 0.478,                     0.181,           1.342),
+        (side * 0.514,                     0.179,           1.288),
+    ]
+    add_forged_ibeam_sweep(
+        bm, thrust_ctrl,
+        hw=[0.018, 0.015, 0.015, 0.019],
+        hh=[0.020, 0.017, 0.018, 0.024],
+        flange_frac=0.30, web_frac=0.38, mat_idx=MAT_FORGED_ALU, samples_per_seg=8,
+    )
+
+    # Iconic Sculpted Upper & Lower Forged Clevis Jaw ("Tuning Fork") straddling the coffin arm central vertical bushing!
+    for dy_jaw in (-0.028, 0.028):
+        jaw_ctrl = [
+            (side * 0.506, P["wb_mid_y"] + dy_jaw * 0.35, 1.298),
+            (side * 0.526, P["wb_mid_y"] + dy_jaw * 0.88, 1.272),
+            (mx,           my + dy_jaw,                   mz),
+        ]
+        add_curved_rib(bm, jaw_ctrl, hw=[0.018, 0.021, 0.024], hh=[0.0085, 0.0080, 0.0075],
+                       mat_idx=MAT_FORGED_ALU, samples_per_seg=6)
+        add_cyl(bm, cp(mx, my + dy_jaw - 0.0075, mz), cp(mx, my + dy_jaw + 0.0075, mz),
+                0.027, 0.026, MAT_FORGED_ALU, nseg=26)
+    # Massive vertical M14 hex bolt & flanged washer locking thrust fork to coffin arm (prominent in img_052.jpg & img_112.jpg!)
+    add_cyl(bm, cp(mx, my - 0.039, mz), cp(mx, my - 0.033, mz), 0.021, 0.021, MAT_HARDWARE, nseg=24)
+    add_bolt_c(bm, cp(mx, my - 0.039, mz), cd(0, -1, 0), size=0.0115, head_h=0.009, shank=0.0)
+    add_cyl(bm, cp(mx, my + 0.033, mz), cp(mx, my + 0.039, mz), 0.019, 0.019, MAT_HARDWARE, nseg=24)
+    add_bolt_c(bm, cp(mx, my + 0.039, mz), cd(0, 1, 0), size=0.0105, head_h=0.008, shank=0.0)
+
+    # Iconic Matte-Black Ribbed Brake-Cooling Air Deflector / Scoop clipped onto diagonal thrust arm (img_052.jpg & img_112.jpg!)
+    scoop_pts = [
+        (side * 0.415, 0.162, 1.438),
+        (side * 0.456, 0.156, 1.384),
+        (side * 0.502, 0.155, 1.326),
+        (side * 0.538, 0.162, 1.288),
+    ]
+    add_curved_rib(bm, scoop_pts, hw=[0.024, 0.032, 0.030, 0.018], hh=[0.0045, 0.0045, 0.0045, 0.0040],
+                   mat_idx=MAT_COMPOSITE, up_car=(0.0, 0.85, 0.52), samples_per_seg=6, bevel_frac=0.18)
+    # Raised angled aero scoop lip & underside triangular reinforcing ribs on black brake deflector!
+    add_curved_rib(bm, [(p[0] + side * 0.012, p[1] - 0.009, p[2] - 0.008) for p in scoop_pts],
+                   hw=[0.005, 0.006, 0.006, 0.004], hh=[0.009, 0.011, 0.010, 0.007],
+                   mat_idx=MAT_COMPOSITE, samples_per_seg=6)
+    # Twin molded clip straps wrapping cleanly over the forged thrust arm
+    for sx_c, sy_c, sz_c in ((0.435, 0.182, 1.402), (0.486, 0.180, 1.332)):
+        add_rbox(bm, 0.010, 0.024, 0.025, 0.003,
+                 cmat((side * sx_c, sy_c - 0.004, sz_c), (side * 0.58, 0.0, -0.81), (0.0, 1.0, 0.0)),
+                 MAT_COMPOSITE, cuts=2)
 
     # -------------------------------------------------------------------------
-    # 2. CAST-ALUMINUM FRONT UPRIGHT / KNUCKLE & MACHINED 5-LUG HUB (NO BRAKE DISC!)
+    # 2. SCULPTED HOLLOW-CAST FRONT UPRIGHT / KNUCKLE & MACHINED 5-LUG HUB (matches img_052.jpg!)
     # -------------------------------------------------------------------------
     ux = side * P["up_x"]
-    # Central wheel-bearing housing drum
-    add_cyl(bm, cp(ux - side * 0.036, hy, az), cp(ux + side * 0.038, hy, az), 0.064, 0.062, MAT_CAST_ALU, nseg=32)
-    # Inner bearing bore dark cap
-    add_cyl(bm, cp(ux - side * 0.038, hy, az), cp(ux - side * 0.025, hy, az), 0.034, 0.034, MAT_CAVITY, nseg=24)
-    # Structural knuckle core body (fuller vertical/Z silhouette matching LEFT/RIGHT!)
-    add_rbox(bm, 0.034, 0.072, 0.092, 0.015,
-             cmat((ux, hy + 0.006, az), (1, 0, 0), (0, 1, 0)), MAT_CAST_ALU, cuts=4)
+    # Main circular wheel-bearing housing ring (sculpted hollow cast ring instead of chunky block!)
+    add_cyl(bm, cp(ux - side * 0.032, hy, az), cp(ux + side * 0.034, hy, az), 0.066, 0.062, MAT_CAST_ALU, nseg=36)
+    # Recessed inboard bearing pocket showing dark center hub cap & 4 Torx bearing-carrier bolts (img_052.jpg!)
+    add_cyl(bm, cp(ux - side * 0.036, hy, az), cp(ux - side * 0.024, hy, az), 0.044, 0.044, MAT_DARK_STEEL, nseg=28)
+    add_cyl(bm, cp(ux - side * 0.038, hy, az), cp(ux - side * 0.028, hy, az), 0.028, 0.028, MAT_CAVITY, nseg=24)
+    for k in range(4):
+        ang = math.radians(k * 90.0 + 45.0)
+        by_b = hy + math.sin(ang) * 0.052
+        bz_b = az + math.cos(ang) * 0.052
+        add_cyl(bm, cp(ux - side * 0.038, by_b, bz_b), cp(ux - side * 0.022, by_b, bz_b), 0.011, 0.011, MAT_CAST_ALU, nseg=14)
+        add_bolt_c(bm, cp(ux - side * 0.038, by_b, bz_b), cd(-side, 0, 0), size=0.0055, head_h=0.005, shank=0.0)
 
-    # Lower leg down from upright to lower ball-joint clevis
-    add_beam_between(bm, (ux, hy - 0.035, az), (side * P["wb_bj_x"], P["wb_bj_y"] + 0.056, az),
-                     hw=0.028, hh=0.026, hw1=0.024, hh1=0.024, mat_idx=MAT_CAST_ALU)
+    # Sculpted curved I-beam lower upright leg dropping to lower ball-joint ear (matches img_052.jpg!)
+    up_lo_leg = [
+        (ux,                      hy - 0.050, az),
+        (side * (P["up_x"] - 0.004), hy - 0.092, az),
+        (side * P["wb_bj_x"],     P["wb_bj_y"] + 0.056, az),
+    ]
+    add_forged_ibeam_sweep(bm, up_lo_leg, hw=[0.026, 0.022, 0.024], hh=[0.024, 0.020, 0.022],
+                           flange_frac=0.30, web_frac=0.40, mat_idx=MAT_CAST_ALU, up_car=(1, 0, 0), samples_per_seg=6)
     add_cyl(bm, cp(side * P["wb_bj_x"], P["wb_bj_y"] + 0.038, az),
-            cp(side * P["wb_bj_x"], P["wb_bj_y"] + 0.078, az), 0.026, 0.028, MAT_CAST_ALU, nseg=22)
+            cp(side * P["wb_bj_x"], P["wb_bj_y"] + 0.076, az), 0.026, 0.027, MAT_CAST_ALU, nseg=24)
+    # Tapered nut clamping lower ball-joint stud atop upright ear
+    add_bolt_c(bm, cp(side * P["wb_bj_x"], P["wb_bj_y"] + 0.076, az), cd(0, 1, 0), size=0.009, head_h=0.007, shank=0.0)
 
-    # Forward Steering Arm reaching to outer tie-rod ball joint (front-steer!)
-    add_beam_between(bm, (ux, hy - 0.038, az + 0.020),
-                     (side * P["steer_arm_x"], P["steer_arm_y"] - 0.006, P["steer_arm_z"]),
-                     hw=0.018, hh=0.018, hw1=0.016, hh1=0.015, mat_idx=MAT_CAST_ALU)
-    add_cyl(bm, cp(side * P["steer_arm_x"], P["steer_arm_y"] - 0.024, P["steer_arm_z"]),
-            cp(side * P["steer_arm_x"], P["steer_arm_y"] + 0.010, P["steer_arm_z"]), 0.020, 0.020, MAT_CAST_ALU, nseg=18)
+    # Sculpted curved Forward Steering Arm reaching cleanly to outer tie-rod ball joint (front-steer, img_116.jpg!)
+    steer_arm_ctrl = [
+        (ux - side * 0.006,           hy - 0.032, az + 0.044),
+        (side * (P["steer_arm_x"] + 0.022), P["steer_arm_y"] - 0.016, az + 0.088),
+        (side * P["steer_arm_x"],     P["steer_arm_y"] - 0.006, P["steer_arm_z"]),
+    ]
+    add_forged_ibeam_sweep(bm, steer_arm_ctrl, hw=[0.017, 0.014, 0.015], hh=[0.017, 0.014, 0.014],
+                           flange_frac=0.28, web_frac=0.40, mat_idx=MAT_CAST_ALU, samples_per_seg=6)
+    add_cyl(bm, cp(side * P["steer_arm_x"], P["steer_arm_y"] - 0.022, P["steer_arm_z"]),
+            cp(side * P["steer_arm_x"], P["steer_arm_y"] + 0.012, P["steer_arm_z"]), 0.020, 0.020, MAT_CAST_ALU, nseg=20)
+    add_bolt_c(bm, cp(side * P["steer_arm_x"], P["steer_arm_y"] + 0.014, P["steer_arm_z"]), cd(0, 1, 0), size=0.0075, head_h=0.006, shank=0.0)
 
-    # Iconic cast brake-caliper mounting ears (visible in 03 LEFT & 04 RIGHT at 10 o'clock & 2 o'clock!)
-    for dz_ear, dy_ear in ((0.088, 0.048), (-0.088, 0.048), (-0.065, -0.055)):
-        add_beam_between(bm, (ux, hy + dy_ear * 0.45, az + dz_ear * 0.45),
-                         (ux - side * 0.008, hy + dy_ear, az + dz_ear),
-                         hw=0.016, hh=0.018, hw1=0.013, hh1=0.015, mat_idx=MAT_CAST_ALU)
+    # Sculpted cast brake-caliper mounting arms & bosses (radial 6-pot Brembo mount ears, img_052.jpg!)
+    for dz_ear, dy_ear in ((0.090, 0.052), (-0.090, 0.052), (-0.068, -0.056)):
+        add_forged_ibeam_sweep(
+            bm,
+            [(ux, hy + dy_ear * 0.42, az + dz_ear * 0.42),
+             (ux - side * 0.005, hy + dy_ear * 0.72, az + dz_ear * 0.74),
+             (ux - side * 0.008, hy + dy_ear, az + dz_ear)],
+            hw=[0.017, 0.014, 0.014], hh=[0.017, 0.014, 0.015],
+            flange_frac=0.28, web_frac=0.42, mat_idx=MAT_CAST_ALU, up_car=(1, 0, 0), samples_per_seg=5,
+        )
         add_cyl(bm, cp(ux - side * 0.024, hy + dy_ear, az + dz_ear),
                 cp(ux + side * 0.008, hy + dy_ear, az + dz_ear), 0.017, 0.017, MAT_CAST_ALU, nseg=18)
         add_cyl(bm, cp(ux - side * 0.026, hy + dy_ear, az + dz_ear),
@@ -857,16 +1034,20 @@ def build_front_corner(side: float, mats):
     s_ax = (p_stop - p_sbot).normalized()
     s_len = (p_stop - p_sbot).length
 
-    # Strut clamp socket cylinder + rear pinch boss + bolt
-    add_cyl(bm, p_sbot - s_ax * 0.042, p_sbot + s_ax * 0.055, 0.039, 0.036, MAT_CAST_ALU, nseg=28)
-    add_beam_between(bm, (ux, hy + 0.035, az), (sb_x, sb_y + 0.010, sb_z),
-                     hw=0.032, hh=0.036, mat_idx=MAT_CAST_ALU)
-    # Sculpted twin triangular stiffening ribs flanking the strut clamp neck (seen in 03 LEFT & 00 HERO)
-    for dz_w in (-0.036, 0.036):
-        add_beam_between(bm, (ux + side * 0.010, hy + 0.045, az + dz_w),
-                         (sb_x, sb_y + 0.048, sb_z + dz_w * 0.45),
-                         hw=0.012, hh=0.014, mat_idx=MAT_CAST_ALU)
-    # Pinch bolt boss & bolt
+    # Strut clamp socket cylinder + sculpted curved I-beam neck from bearing housing + pinch bolt
+    add_cyl(bm, p_sbot - s_ax * 0.042, p_sbot + s_ax * 0.056, 0.039, 0.036, MAT_CAST_ALU, nseg=28)
+    add_forged_ibeam_sweep(
+        bm,
+        [(ux, hy + 0.044, az),
+         (0.5 * (ux + sb_x), hy + 0.074, 0.5 * (az + sb_z)),
+         (sb_x, sb_y + 0.010, sb_z)],
+        hw=[0.030, 0.026, 0.028], hh=[0.032, 0.028, 0.030],
+        flange_frac=0.30, web_frac=0.40, mat_idx=MAT_CAST_ALU, up_car=(0, 0, 1), samples_per_seg=6,
+    )
+    for dz_w in (-0.034, 0.034):
+        add_beam_between(bm, (ux + side * 0.008, hy + 0.044, az + dz_w),
+                         (sb_x, sb_y + 0.046, sb_z + dz_w * 0.45),
+                         hw=0.011, hh=0.013, mat_idx=MAT_CAST_ALU)
     add_rbox(bm, 0.022, 0.024, 0.022, 0.005,
              cmat((sb_x - side * 0.030, sb_y + 0.018, sb_z + 0.026), (1, 0, 0), (0, 1, 0)), MAT_CAST_ALU, cuts=2)
     add_bolt_c(bm, cp(sb_x - side * 0.030, sb_y + 0.018, sb_z + 0.050), cd(0, 0, 1), size=0.007, head_h=0.007, shank=0.0)
@@ -1053,6 +1234,32 @@ def main():
         compose_round_sheet(SLUG, f"Round {round_num}", round_dir, OUT_DIR / f"00_round_{round_num}_progress_sheet.jpg")
         # Save latest fit_dir pointer
         (OUT_DIR / "_latest_round.txt").write_text(str(round_num), encoding="utf-8")
+        return
+
+    if mode == "export":
+        rep = audit_assembly(objs, out_dir=str(OUT_DIR), gap_tol=0.008, symmetry_axis=None)
+        print("AUDIT_FRONT_SUSP passed=", rep["passed"], "tris=", rep["triangles"],
+              "floating=", len(rep["floating_groups"]), "inv=", len(rep["inverted_normals"]))
+        from stage3_common import _bake_atlas, gpu_lock
+        tex_dir = BENCH_DIR / "textures_04a_front_suspension_v2"
+        with gpu_lock():
+            bake_sec = _bake_atlas(objs, mats, SLUG, tex_dir, res=2048)
+            print(f"BAKED_FRONT_SUSP_2K_PBR sec={bake_sec:.2f}")
+        bpy.ops.file.pack_all()
+        bpy.ops.wm.save_as_mainfile(filepath=str(EXPORT_BLEND))
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in objs:
+            o.select_set(True)
+        bpy.ops.export_scene.gltf(
+            filepath=str(EXPORT_GLB),
+            use_selection=True,
+            export_format="GLB",
+            export_apply=True,
+            export_yup=True,
+            export_materials="EXPORT",
+            export_image_format="AUTO",
+        )
+        print(f"EXPORTED_FRONT_SUSP {EXPORT_BLEND} + {EXPORT_GLB}")
         return
 
     if mode == "all":
